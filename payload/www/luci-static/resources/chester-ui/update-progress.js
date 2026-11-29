@@ -93,7 +93,7 @@ class Window{
   if(this.model.issued)return;
   try{await this.baseline;}catch(e){this.fail('The router status could not be read. The update has not started.');return;}
   this.model.issued=true;this.persist();
-  try{const response=await this.io.exec(['install',this.model.id]);const text=(response.stdout||'').trim();if(response.code!==0||!text.startsWith('OK:'))this.fail(text||'The update could not be started.');else{this.model.accepted=true;this.persist();}}
+  try{const response=await this.io.exec([this.model.kind==='firmware'?'firmware-install':'install',this.model.id]);const text=(response.stdout||'').trim();if(response.code!==0||!text.startsWith('OK:'))this.fail(text||'The update could not be started.');else{this.model.accepted=true;this.persist();}}
   catch(e){if(e.authentication)this.fail('Sign in again before starting the update. The update has not started.');else{this.model.disconnected();this.model.detail='Checking whether the update started. Do not start another update.';}}
   this.paint();
  }

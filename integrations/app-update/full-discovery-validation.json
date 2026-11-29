@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-29",
+  "product": "K45P",
+  "scope": "Full-firmware discovery and install routing alongside signed app updates",
+  "changes": [
+    "Check both app and signed firmware channels; prefer a verified newer full firmware.",
+    "Use ROM firmware build for full-release comparison, independent of newer overlay app timestamps.",
+    "Keep firmware/app selection across update-progress resume and use explicit firmware-install.",
+    "Grant only exact firmware-status and firmware-install command patterns."
+  ],
+  "tests": {
+    "signed_channel_selection_and_failures": "passed",
+    "progress_install_routing_and_duplicate_requests": "passed with install calls mocked",
+    "home_worker_cache_concurrency_backoff_and_full_precedence": "passed",
+    "native_app_counters_and_ROM_firmware_comparison": "passed, including K45P 12-digit firmware and 14-digit app builds",
+    "live_Rev20_Overview_full_release_discovery": "verified signed full Rev21 before Rev22 publication",
+    "live_settings_credentials_and_boot_identity": "unchanged"
+  },
+  "not_performed": [
+    "firmware installation",
+    "router reboot"
+  ]
+}

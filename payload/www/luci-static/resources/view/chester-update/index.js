@@ -10,6 +10,12 @@
 const callUpdateSettings=rpc.declare({object:'misectel',method:'update_settings',expect:{}});
 const callSetUpdateSettings=rpc.declare({object:'misectel',method:'set_update_settings',params:['auto','time','keep_settings'],expect:{}});
 function decode(result){try{return JSON.parse(result.stdout||'{}');}catch(e){return {ok:false,error:'The router returned an unreadable update response.'};}}
+function chooseRelease(app,firmware){
+ const verified=firmware.ok===true&&firmware.release_verified===true;
+ if(verified&&firmware.update_available===true)return Object.assign({},app,firmware,{app_update:false,requires_firmware:false,error:''});
+ if(!verified&&app.update_available!==true)return Object.assign({},app,{ok:false,release_verified:false,error:'The full firmware release could not be checked. Try again.'});
+ return app;
+}
 function releaseNotes(value){
  const notes=Array.isArray(value)?value:typeof value==='string'?value.split(/\n+|\.\s+(?=[A-Z])/):[];
  return notes.filter(v=>typeof v==='string').map(v=>v.replace(/^\s*[-*#]+\s*/,'').replace(/\bBin\s+(\d+)/g,'Rev. $1').trim()).filter(Boolean);
@@ -42,7 +48,11 @@ return view.extend({
   this.checking=true;this.checkButton.disabled=true;this.checkButton.textContent='Checking…';this.installButton.disabled=true;
   this.paintStatus(this.info,true);
   try{
-   const result=decode(await fs.exec('/usr/sbin/chester-update',['status']));
+   const [app,firmware]=await Promise.all([
+    fs.exec('/usr/sbin/chester-update',['status']).then(decode).catch(()=>({ok:false})),
+    fs.exec('/usr/sbin/chester-update',['firmware-status']).then(decode).catch(()=>({ok:false}))
+   ]);
+   const result=chooseRelease(app,firmware);
    this.info=Object.assign({},this.info,result);this.checkedAt=new Date();
   }catch(error){this.info=Object.assign({},this.info,{ok:false,local_only:false,release_verified:false,error:'The update service did not respond. Your installed firmware is unchanged.'});this.checkedAt=new Date();}
   finally{this.checking=false;this.checkButton.disabled=false;this.checkButton.textContent='Check for Updates';this.paintStatus(this.info,false);}
