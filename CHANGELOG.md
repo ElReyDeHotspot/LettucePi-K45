@@ -1,5 +1,28 @@
 # Changelog
 
+## Rev. 22 · v1.0.22 — November 29, 2026
+
+- Added automatic USB discovery when the paired PCIe endpoint is absent;
+  retained the saved association for automatic restoration when PCIe returns.
+  Kept vendor modem profiles, port rules, custom slots and unsaved settings.
+- Scoped the RM551E ECM duplicate-address workaround to its verified K45P USB
+  link. Automatic IPv6 uses NAT66 on that transport; delegated prefixes,
+  explicit modes and PCIe selection retain their existing policy. NAT66 health
+  checks use the local-prefix LAN source when old carrier addresses linger.
+- System Update and Overview check signed full firmware alongside app updates,
+  compare full releases against ROM, and retain explicit full/app install routing.
+  Resource cache invalidation is included. Published cumulative signed discovery
+  repairs for app-enabled Rev. 19 (App 3), Rev. 20 (App 2) and Rev. 21 (App 1).
+- Added Skip Setup on every Quick Start step without applying the draft.
+  Retained optional separate Wi-Fi 7 MLO and the existing theme/menu structure.
+- USB overlay tests passed Cellular Info/SIM controls, router and LAN-client
+  IPv4/IPv6 reachability. Native policy/hardware fixtures passed. The exact full
+  image passed stock `sysupgrade -T` and signing-trust verification; kernel/DTB,
+  calibration preservation, packaged JavaScript and startup hooks were checked.
+- Prepared the signed revision-zero app baseline for ROM build `202611292100`.
+  The full Rev. 22 image was not flashed or boot-tested, and a live switch back
+  to PCIe remains untested. Pre-existing palette/header edits were excluded.
+
 ## Rev. 21 · v1.0.21 — November 27, 2026
 
 - Baked the separate Wi-Fi 7 MLO controls, board/stack capability probe and

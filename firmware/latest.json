@@ -1,12 +1,12 @@
 {
   "product": "K45P",
   "board": "misectel,m02k45",
-  "version": "1.0.21",
-  "build": "202611270021",
-  "bin": "21",
-  "built": "2026-11-27",
-  "url": "https://raw.githubusercontent.com/ElReyDeHotspot/LettucePi-K45/main/firmware/LettucePi-K45P-1.0.21-sysupgrade.itb",
-  "sha256": "08407b48a41256d221e88208e0fc5dbaae33269640e8829c9370c326351170ff",
+  "version": "1.0.22",
+  "built": "2026-11-29",
+  "build": "202611292100",
+  "bin": "22",
+  "sha256": "e24caa121bc70417be760825714872ef6ef68208324e83692251237e6ce4a2e5",
   "size": 42901758,
-  "notes": "Adds an optional separate Wi-Fi 7 MLO network, disabled by default.\nIncludes current app-update fixes; keeps settings and preserves the vendor kernel and per-router calibration."
+  "url": "https://raw.githubusercontent.com/ElReyDeHotspot/LettucePi-K45/main/firmware/LettucePi-K45P-1.0.22-sysupgrade.itb",
+  "notes": "Adds USB modem discovery, RM551E ECM IPv6 and Skip Setup. Checks signed full firmware alongside app updates with explicit install routing. Retains optional MLO and vendor hardware support."
 }

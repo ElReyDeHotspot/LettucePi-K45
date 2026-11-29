@@ -1,0 +1,61 @@
+{
+  "artifact_sha256": "e24caa121bc70417be760825714872ef6ef68208324e83692251237e6ce4a2e5",
+  "artifact_size": 42901758,
+  "source_commit": "22be209937a8b6363ef7fab0886589c2e0678d1c",
+  "version": "1.0.22",
+  "build": "202611292100",
+  "kernel": "6.12.94",
+  "signed_revision_zero_app_baseline_verified_with_image_public_key": true,
+  "new_images_flashed": false,
+  "settings_preserved_during_device_checks": true,
+  "stock_exact_image_sysupgrade_T": true,
+  "current_device_firmware_signature_trust_verified": true,
+  "vendor_kernel_and_dtb_byte_identical": true,
+  "vendor_calibration_files_verified": 31,
+  "packaged_javascript_modules_validated": 79,
+  "usb_and_ipv6_native_fixtures_passed": true,
+  "usb_overlay_router_and_lan_ipv4_ipv6_verified": true,
+  "excluded_uncommitted_changes": "Pre-existing palette.css and header.ut edits were excluded.",
+  "live_pcie_mode_switch_tested": false,
+  "full_and_app_discovery_and_install_routing_fixtures": true,
+  "resource_cache_invalidation": true,
+  "compatible_signed_ota_repairs": [
+    {
+      "base_revision": 19,
+      "app_revision": 3,
+      "base_build": "202611260019",
+      "bytes": 13940,
+      "files": 9,
+      "signature_verified_against_original_ROM_or_existing_bootstrap_key": true,
+      "app_key_baked_in_original_ROM": false,
+      "coherent_envelope_verified": true,
+      "archive_hash_paths_modes_and_ROM_base_hashes_verified": true,
+      "cumulative_predecessor_paths_verified": true
+    },
+    {
+      "base_revision": 20,
+      "app_revision": 2,
+      "base_build": "202611260020",
+      "bytes": 35113,
+      "files": 8,
+      "signature_verified_against_original_ROM_or_existing_bootstrap_key": true,
+      "app_key_baked_in_original_ROM": true,
+      "coherent_envelope_verified": true,
+      "archive_hash_paths_modes_and_ROM_base_hashes_verified": true,
+      "cumulative_predecessor_paths_verified": true
+    },
+    {
+      "base_revision": 21,
+      "app_revision": 1,
+      "base_build": "202611270021",
+      "bytes": 11077,
+      "files": 6,
+      "signature_verified_against_original_ROM_or_existing_bootstrap_key": true,
+      "app_key_baked_in_original_ROM": true,
+      "coherent_envelope_verified": true,
+      "archive_hash_paths_modes_and_ROM_base_hashes_verified": true,
+      "cumulative_predecessor_paths_verified": true
+    }
+  ],
+  "validation_scope": "Image and live overlay checks; full image not flashed or boot-tested during validation."
+}
