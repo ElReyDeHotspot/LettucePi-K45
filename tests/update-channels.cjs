@@ -1,5 +1,6 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const root=__dirname+'/../payload/';
+assert(fs.readFileSync(root+'usr/share/ucode/luci/template/header.ut','utf8').includes('chester-fw-apps-20261129'),'Repair must invalidate older app resource caches');
 const source=fs.readFileSync(root+'www/luci-static/resources/view/chester-update/index.js','utf8');
 const choose=new Function(source.slice(source.indexOf('function chooseRelease('),source.indexOf('function releaseNotes('))+'return chooseRelease;')();
 const app={ok:true,release_verified:true,app_update:true,installed_bin:'20',latest_bin:'20',latest_app:1,update_available:true};
