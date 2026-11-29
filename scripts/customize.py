@@ -18,6 +18,12 @@ esac
 pw.write_text(guard+pw.read_text())
 original_backend=(root/'usr/share/rpcd/ucode/misectel').read_text()
 shutil.copytree(repo/'payload',root,dirs_exist_ok=True)
+# Resolve the physical modem transport before QModem's initial discovery.
+transport_init=root/'etc/init.d/chester_modem_transport'
+transport_init.chmod(0o755)
+transport_link=root/'etc/rc.d/S79chester_modem_transport'
+if not transport_link.exists() and not transport_link.is_symlink():
+    transport_link.symlink_to('../init.d/chester_modem_transport')
 runpy.run_path(str(repo/'scripts/prune-legacy-vpn.py'))['prune'](root)
 # The vendor overlay menu otherwise replaces the shared VPN entry with a
 # first-child route. Keep the approved client screen in the immutable image.

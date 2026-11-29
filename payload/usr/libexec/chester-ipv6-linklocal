@@ -3,7 +3,23 @@
 logical=$1
 dev=$2
 case "$logical:$dev" in *[!A-Za-z0-9_.:@-]*) exit 1;; esac
-[ -n "$(uci -q get "network.$logical.modem_config")" ] || exit 0
+modem=$(uci -q get "network.$logical.modem_config")
+[ -n "$modem" ] || exit 0
+# RM551E ECM proxies the assigned IPv6 addresses, including responses to DAD.
+# Disable DAD only on this verified USB modem link, never LAN or Wi-Fi.
+if [ "$(cat /tmp/sysinfo/board_name 2>/dev/null)" = misectel,m02k45 ] &&
+   [ "$(uci -q get "qmodem.$modem.name")" = rm551e-gl ] &&
+   [ "$(uci -q get "qmodem.$modem.data_interface")" = usb ] &&
+   [ "$(cat /sys/bus/usb/devices/2-1/idVendor 2>/dev/null)" = 2c7c ] &&
+   [ "$(cat /sys/bus/usb/devices/2-1/idProduct 2>/dev/null)" = 0122 ] &&
+   [ "$(basename "$(readlink -f "/sys/class/net/$dev/device/driver")")" = cdc_ether ]; then
+    usb_root=$(readlink -f /sys/bus/usb/devices/2-1)
+    net_path=$(readlink -f "/sys/class/net/$dev/device")
+    case "$net_path" in "$usb_root"/*)
+        echo 0 > "/proc/sys/net/ipv6/conf/$dev/accept_dad" || exit 1
+        echo 0 > "/proc/sys/net/ipv6/conf/$dev/dad_transmits" || exit 1
+    ;; esac
+fi
 ip -o link show dev "$dev" 2>/dev/null | grep -q NOARP || exit 0
 # odhcp6c owns RA processing here. A parallel kernel SLAAC /64 route sends
 # LAN-client replies back toward the modem instead of the LAN.

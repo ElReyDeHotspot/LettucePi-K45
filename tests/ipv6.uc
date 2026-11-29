@@ -13,6 +13,10 @@ for(let mode in ['auto','pd','relay','nat66','disabled']){
 }
 check(activeMode(base,{has_pd:true,shared64:true,address:'2001:db8::2'})=='pd','PD preference failed');
 check(activeMode(base,{shared64:true,address:'2001:db8::2'})=='relay','Shared /64 failed');
+check(activeMode(base,{shared64:true,usb_ecm:true,address:'2001:db8::2'})=='nat66','RM551E USB ECM automatic fallback failed');
+check(activeMode(base,{has_pd:true,shared64:true,usb_ecm:true,address:'2001:db8::2'})=='pd','USB delegated prefix preference changed');
+check(activeMode({...base,mode:'relay'},{shared64:true,usb_ecm:true})=='relay','Explicit mode was overridden');
+check(plan(validate(base),ctx,{shared64:true,usb_ecm:true,address:'2001:db8::2'}).nat66,'USB NAT66 plan missing');
 check(activeMode(base,{address:'2001:db8::2'})=='nat66','NAT fallback failed');
 check(!plan(validate(base),ctx,{shared64:true,noarp:true,address:'2001:db8::2'}).relay_master,'NDP relay enabled on point-to-point modem');
 check(activeMode(base,{})=='waiting','Disconnected claimed connected');

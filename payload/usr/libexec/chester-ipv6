@@ -23,6 +23,7 @@ function context(){
  let lan_dns=arr(u.get('dhcp','lan','dns')),address='',mask=0;for(let a in best['ipv6-address']||[])if(globalIP(a.address)){address=a.address;mask=a.mask;break;}
  let evidence=jsonfile(RUNTIME+'/uplink-'+iface+'.json'),prefixes=best['ipv6-prefix']||[];
  let has_pd=evidence.has_pd===true;for(let p in prefixes)if(p.mask<64)has_pd=true;
+ let modem=u.get('network',iface,'modem_config')||'',usb_ecm=trim(readfile('/tmp/sysinfo/board_name')||'')=='misectel,m02k45'&&u.get('qmodem',modem,'name')=='rm551e-gl'&&u.get('qmodem',modem,'data_interface')=='usb'&&replace(readlink('/sys/class/net/'+(best.l3_device||'')+'/device/driver')||'',/^.*\//,'')=='cdc_ether';
  let shared64=!has_pd&&!!address&&(mask==64||!!match(evidence.ra||'',/\/64,/)),noarp=!!(int(replace(trim(readfile('/sys/class/net/'+(best.l3_device||'')+'/flags')||'0'),/^0x/,''),16)&128);
  let addresses=[];for(let p in lan['ipv6-prefix-assignment']||[]){let a=p['local-address']?.address;if(a)push(addresses,{address:a,mask:p['local-address'].mask});}for(let a in lan['ipv6-address']||[])push(addresses,a);
  let primary='';for(let a in addresses)if(globalIP(a.address)){primary=a.address;break;}if(!primary&&length(addresses))primary=addresses[0].address;
@@ -33,7 +34,9 @@ function context(){
  // Missing managed configuration means a fresh installation or factory reset.
  if(!saved)s={...defaults,custom_dns:[]};
  let ula=u.get('network','globals','ula_prefix')||'';
- return {u:u,settings:s,managed:!!saved,interface:iface,device:best.l3_device||'',up:!!best.up,address:address,mask:mask,prefix:length(prefixes)?prefixes[0].address+'/'+prefixes[0].mask:'',has_pd:has_pd,shared64:shared64,noarp:noarp,lan:lan,lan_device:lan.l3_device||'br-lan',lan_address:primary,lan_addresses:addresses,lan_dns:lan_dns,lan_zone:lan_zone,wan_zone:wan_zone,ula:ula,evidence:evidence,ra:u.get('dhcp','lan','ra')||'disabled'};
+ // NAT66 uses the local prefix; a deprecated former carrier /64 may linger.
+ if(activeMode(s,{has_pd:has_pd,shared64:shared64,usb_ecm:usb_ecm,address:address})=='nat66')for(let a in addresses)if(match(lc(a.address||''),/^f[cd]/)){primary=a.address;break;}
+ return {u:u,settings:s,managed:!!saved,interface:iface,device:best.l3_device||'',up:!!best.up,address:address,mask:mask,prefix:length(prefixes)?prefixes[0].address+'/'+prefixes[0].mask:'',has_pd:has_pd,shared64:shared64,usb_ecm:usb_ecm,noarp:noarp,lan:lan,lan_device:lan.l3_device||'br-lan',lan_address:primary,lan_addresses:addresses,lan_dns:lan_dns,lan_zone:lan_zone,wan_zone:wan_zone,ula:ula,evidence:evidence,ra:u.get('dhcp','lan','ra')||'disabled'};
 }
 function status(){let c=context(),enabled=c.settings.mode!='disabled';return {success:true,settings:c.settings,revision:revision(),enabled:enabled,interface:c.interface,device:c.device,upstream_up:c.up,upstream_address:c.address,upstream_prefix:c.prefix,address:c.address,prefix:c.prefix,state:c.up&&c.address?'connected':'disconnected',lan_address:c.lan_address,ra:c.ra,dhcpv6:c.settings.dhcpv6,address_method:c.settings.slaac?(c.settings.dhcpv6=='stateful'?'SLAAC + DHCPv6':'SLAAC'):'DHCPv6',active_mode:enabled?activeMode(c.settings,c):'disabled',prefix_delegation:c.has_pd?'Delegated Prefix':c.shared64?'Shared /64':'Not Available',last_test:jsonfile(RUNTIME+'/test.json'),capabilities:{pd:c.has_pd,relay:c.shared64,passthrough:false,nat66:!!c.ula},delegated_prefix:c.has_pd?c.prefix:'',managed:c.managed,last_mode:c.u.get('chester_ipv6','main','last_mode')||'auto'};}
 function acquire(){if(!mkdir(LOCK,0700)){let pid=trim(readfile(LOCK+'/pid')||'');if(match(pid,/^[0-9]+$/)&&index(readfile('/proc/'+pid+'/cmdline')||'','chester-ipv6')>=0)die('Another IPv6 operation is running.');unlink(LOCK+'/pid');if(!rmdir(LOCK)||!mkdir(LOCK,0700))die('IPv6 is busy.');}write(LOCK+'/pid',readlink('/proc/self'));}
@@ -84,7 +87,7 @@ function test(){
  let dns=command('resolveip -6 -t 3 cloudflare.com 2>/dev/null');
  add('dns','IPv6 DNS Resolution',dns.code==0&&length(trim(dns.output))?'passed':'failed','AAAA lookup through the router resolver; DNS transport may be IPv4.');
  let forward=trim(readfile('/proc/sys/net/ipv6/conf/all/forwarding')||'')=='1',source='';for(let a in c.lan_addresses)if(globalIP(a.address)){source=a.address;break;}
- if(!source&&c.settings.mode=='nat66')source=c.lan_address;
+ if(activeMode(c.settings,c)=='nat66')source=c.lan_address;
  let lanProbe=enabled&&source&&c.device?probe(c.device,source):{ok:false};
  add('forward','IPv6 Forwarding',!enabled?'disabled':forward&&lanProbe.ok?'passed':'failed',!enabled?'IPv6 is disabled.':lanProbe.ok?'LAN-source reachability and kernel forwarding passed. Client traffic still depends on client configuration.':'LAN-source traffic did not reach the Internet.');
  let mtu=reachable?probe(c.device,null,1232):{ok:false};

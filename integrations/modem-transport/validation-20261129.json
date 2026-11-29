@@ -1,0 +1,50 @@
+{
+  "date": "2026-11-29",
+  "product": "K45P",
+  "board": "misectel,m02k45",
+  "installed_firmware": {
+    "revision": 20,
+    "kernel": "6.12.94"
+  },
+  "vendor_reference": {
+    "filename": "m02k45-20260530-squashfs-sysupgrade (1).itb",
+    "sha256": "49f6c307c5ebd0d58e2af85f05ed802a705d26aa0f255fcc541d97b501b83f8f",
+    "kernel": "6.12.85",
+    "release": "25.12-SNAPSHOT r37822+1-5cb47aa34e",
+    "rm551e_usb_and_pcie_profiles_present": true,
+    "usb_profile_matches_installed_base": true,
+    "scope": "FIT metadata, extracted modem profiles, slot defaults and init/hotplug scripts; not a full firmware security audit or flashing test"
+  },
+  "findings": [
+    "Vendor associated_usb redirects USB discovery toward absent PCIe endpoint; retain association only when endpoint is present.",
+    "RM551E ECM replies to DAD for assigned host addresses; disable DAD only on the verified USB ECM link.",
+    "Native shared-/64 LAN-source reachability failed on this connection; Automatic uses existing NAT66 for the verified K45P RM551E ECM transport.",
+    "NAT66 health checks use the ULA LAN source instead of a lingering carrier address."
+  ],
+  "live_checks": {
+    "original_profiles_and_port_rules_retained": true,
+    "modem_discovery": "rm551e-gl, USB, usb0, ttyUSB3",
+    "cellular_info_and_sim_controls": "verified in browser; manual SIM 1 retained",
+    "router_usb_bound_ipv4_ping": true,
+    "router_usb_bound_ipv6_ping": true,
+    "router_usb_bound_ipv4_https": true,
+    "router_usb_bound_ipv6_https": true,
+    "lan_client_ipv4_https": 200,
+    "lan_client_ipv6_https": 200,
+    "native_ipv6_wan_route_lan_dns_forward_checks": "passed",
+    "native_ipv6_mtu": "partial: minimum 1280-byte packet only",
+    "sim_policy_unchanged": true
+  },
+  "fixtures": [
+    "modem-transport.py: USB fallback, PCIe restoration, idempotence, absent hardware, unsaved changes, manual probing, custom slots",
+    "modem-usb-dad.py: exact USB hardware scope, other boards/modems/IDs and PCIe unchanged",
+    "ipv6.uc: existing modes and new USB Automatic policy, delegated-prefix preference, explicit modes",
+    "ipv6-usb-context.py: driver/board/modem guards and NAT66 LAN-source selection"
+  ],
+  "not_tested": [
+    "live USB-to-PCIe mode switch",
+    "fresh full firmware boot or reset",
+    "full firmware image compatibility or flash"
+  ],
+  "release_status": "Installed overlay fixes and source only; no full firmware build, app package publication or flash."
+}

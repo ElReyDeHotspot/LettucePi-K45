@@ -21,7 +21,9 @@ export function validate(raw) {
 export function activeMode(s,r) {
  if(s.mode!='auto')return s.mode;
  if(r.has_pd)return 'pd';
- if(r.shared64)return 'relay';
+ // The verified RM551E ECM USB link supplies host IPv6 but does not pass
+ // arbitrary LAN sources in native relay. Keep routed LAN IPv6 via NAT66.
+ if(r.shared64)return r.usb_ecm?'nat66':'relay';
  if(r.address)return 'nat66';
  return 'waiting';
 };
