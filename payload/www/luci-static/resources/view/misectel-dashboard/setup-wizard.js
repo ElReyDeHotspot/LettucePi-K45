@@ -10,6 +10,7 @@ const context=rpc.declare({object:'misectel_setup_wizard',method:'get_setup_wiza
 const network=rpc.declare({object:'misectel_setup_wizard',method:'get_setup_wizard_network_context',expect:{}});
 const wireless=rpc.declare({object:'misectel_setup_wizard',method:'get_setup_wizard_wifi_context',expect:{}});
 const apply=rpc.declare({object:'misectel_setup_wizard',method:'apply_setup_wizard_config',params:['config_json'],expect:{}});
+const skipSetup=rpc.declare({object:'misectel_setup_wizard',method:'skip_setup_wizard',expect:{}});
 function timezoneRegion(zone){return zone?(zone.includes('/')?zone.split('/')[0]:'Other'):'';}
 function validIpv4(value){const parts=String(value||'').split('.');return parts.length===4&&parts.every(p=>/^\d{1,3}$/.test(p)&&Number(p)<=255);}
 function validNumber(value){return /^[1-9]\d{0,2}$/.test(String(value))&&Number(value)<=255;}
@@ -74,9 +75,26 @@ return view.extend({
   ].filter(Boolean));
  },
  payload(){const s=this.state;for(let i=0;i<7;i++){const error=validateDraft(s,i);if(error)throw new Error(error);}return {wizard:{skipped_network:!s.wan.exists,skipped_wifi:!s.radios.length,skipped_admin:!s.password},network:{wan_role:s.wan.role,wan_device:s.wan.device,optional_wan_mode:s.wan.mode,proto:s.wan.proto,username:s.wan.username,password:s.wan.password,ipaddr:s.wan.ipaddr,netmask:s.wan.netmask,gateway:s.wan.gateway,dns:s.wan.dns},wifi:{enabled:s.wifiOn,linked_bands:s.shared,radios:s.radios.map(r=>{const w=s.shared?s.sharedWifi:r;return {name:r.name,section:r.section,ssid:w.ssid,encryption:openWifi(w.encryption)?'none':w.encryption,key:openWifi(w.encryption)?'':w.key};})},admin:{skipped:!s.password,password:s.password},chester:{sim_slot:s.sim,apn:s.apn,auth:'none',username:'',password:'',zonename:s.zone,timezone:s.zone?(this.data.chester?.timezones?.[s.zone]||''):'',ttl_enabled:s.ttlOn,ttl:Number(s.ttl),hl:Number(s.hl)}};},
- show(){const s=this.state;dom.content(this.progress,[E('span',{},['Step '+(s.step+1)+' of '+STEPS.length]),E('strong',{},[STEPS[s.step]]),E('div',{'class':'cw-progress-track'},[E('i',{'style':'width:'+((s.step+1)/STEPS.length*100)+'%'})])]);this.error.textContent='';const go=()=>{const error=validateDraft(s,s.step);if(error){this.error.textContent=error;return;}s.step++;this.show();};const form=E('form',{submit:ev=>{ev.preventDefault();if(s.step<7)go();}},[E('h1',{},[STEPS[s.step]]),...this.body(),this.error,E('footer',{'class':'cw-actions'},[s.step?E('button',{type:'button','class':'cw-back',click:()=>{s.step--;this.show();}},['Back']):E('span'),E('button',{type:s.step<7?'submit':'button','class':'cw-next',click:s.step===7?()=>this.finish():null},[s.step===7?'Apply Settings':'Continue'])])]);dom.content(this.panel,[form]);},
+ show(){const s=this.state;dom.content(this.progress,[E('span',{},['Step '+(s.step+1)+' of '+STEPS.length]),E('strong',{},[STEPS[s.step]]),E('div',{'class':'cw-progress-track'},[E('i',{'style':'width:'+((s.step+1)/STEPS.length*100)+'%'})])]);this.error.textContent='';const go=()=>{const error=validateDraft(s,s.step);if(error){this.error.textContent=error;return;}s.step++;this.show();};const form=E('form',{submit:ev=>{ev.preventDefault();if(s.step<7)go();}},[E('h1',{},[STEPS[s.step]]),...this.body(),this.error,E('footer',{'class':'cw-actions'},[s.step?E('button',{type:'button','class':'cw-back',click:()=>{s.step--;this.show();}},['Back']):E('span'),E('button',{type:s.step<7?'submit':'button','class':'cw-next',click:s.step===7?()=>this.finish():null},[s.step===7?'Apply Settings':'Continue'])]),E('div',{'class':'cw-actions','style':'margin-top:12px;padding-top:0;border-top:0'},[E('button',{type:'button','class':'cw-back','style':'width:100%',title:'Keep current settings and open Overview',click:()=>this.skip()},['Skip Setup'])])]);dom.content(this.panel,[form]);},
  completeSetup(message){
   dom.content(this.panel,[E('h1',{},['You’re Ready']),E('p',{'class':'cw-lead'},[message||'Your settings were saved. The connection may reconnect as they take effect.']),E('a',{'class':'cw-next',href:L.url('admin','dashboard','overview')},['Open Overview'])]);this.state.password='';this.state.confirm='';
+ },
+ async skip(){
+  if(this.skipping)return;
+  this.skipping=true;
+  const controls=this.panel.querySelectorAll('button,input,select');controls.forEach(control=>control.disabled=true);
+  this.error.textContent='';
+  const done=()=>{this.state.password='';this.state.confirm='';window.location.replace(L.url('admin','dashboard','overview'));};
+  try{
+   const result=await skipSetup();
+   if(result.result===true){done();return;}
+   throw new Error(result.message||'Setup could not be skipped. Please try again.');
+  }catch(e){
+   // The completion may have been saved before an interrupted RPC reply.
+   try{const status=await context();if(status.code===403||status.completed){done();return;}}catch(ignore){}
+   this.error.textContent=e.message||'Setup could not be skipped. Please try again.';
+   controls.forEach(control=>control.disabled=false);this.skipping=false;
+  }
  },
  async finish(){
   let payload;try{payload=this.payload();}catch(e){this.error.textContent=e.message;return;}
