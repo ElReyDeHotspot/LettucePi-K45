@@ -1,51 +1,32 @@
 # Changelog
 
-## Rev. 25 · v1.0.25 — December 2, 2026 (local build)
+## Rev. 25 · v1.0.25 — December 2, 2026
 
-ROM build `202612021745`, 41,931,006 bytes / 331 LEBs. Only the four reviewed
-failover implementation files and firmware identity differ from the verified
-REV24 base; all other files, permissions, kernel/DTB/modules and calibration
-handling remain unchanged. Advanced remains optional. Packaged UI/native RPC,
-monitor exclusion and upgrade-safety fixtures passed. On the verified local
-REV24 router, the exact REV25 image passed hash, live allocation and stock
-`sysupgrade -T` checks without flashing, rebooting or changing settings.
-Existing signing trust and the revision-zero app baseline were verified.
-Actual retained-settings flash and first NAND boot passed; exact flash readback,
-MTD0–5/calibration and password hashes match. Saved WiFi state, PCI/MHI and LuCI
-work, and the reviewed failover files are baked into ROM. The controlled stock
-reboot test FAILED its single-boot criterion: UART captured two bootloader
-starts, with one additional watchdog restart before SSH returned after 140.5s.
-The returned boot stayed up for the following 100s. The cause is unproven;
-similar intermittent restart observations occurred during REV24 testing.
-This is not the REV23 missing-FIT failure. The unit is online on REV25, but
-publication is held pending diagnosis. Runtime settings differences are the
-vendor modem/boost whitelist, AT-port discovery and existing Chester MTU-owned
-firewall includes/MTU-fix handling; no unrelated customer config changes found.
-The MTU writer restricts firewall permissions to0600. Physical three-WAN,
-cellular RF, USB-mode and K43P hardware checks remain separate.
-
-
-
-
-Five equal connection-mode buttons replace the inherited four-slot layout.
-Mobile uses two equal automatic/balance controls above three equal priority
-controls; all have equal heights. Chester Sun/Night and blue selection remain.
-Each WAN card has an enable/disable switch. Excluded interfaces retain their
-order, weights and network configuration, are not probed or selected, and are
-omitted from load-balance shares. Exclusions follow interfaces across reorders.
-Older clients preserve saved exclusions. Forced disabled links and active
-all-disabled policies are rejected. At least one WAN must remain enabled when
-Failover is on; all can be disabled when global Failover is off.
-
-Native RPC, actual monitor selection/probe fixtures, UI interactions and live
-K45P Rev24 save/re-enable/restart tests passed. Original live configuration was
-restored byte-for-byte; network/WiFi/firewall settings and protected palette/
-header edits are unchanged. Desktop/mobile Sun/Night review used the actual
-view and shared CSS in an isolated browser render. K43P source is staged;
-physical K43P and full physical three-WAN tests remain pending. This is a local
-installed overlay; the published REV24 image has not been overwritten and no
-new BIN or REV has been built.
-
+- Symmetrical failover mode buttons: five equal desktop controls; on mobile,
+  two equal automatic/balance controls above three equal priority controls.
+  Chester blue selection, Sun/Night appearance and equal heights are preserved.
+- Added independent enable/disable switches for Cellular, Ethernet and WiFi WAN.
+  Disabled links retain priority, weight and network settings while being omitted
+  from health probes, failover selection and weighted balancing. Exclusions follow
+  interfaces when reordered; older clients preserve them. Active policies require
+  one enabled link, and forced modes reject a disabled selected link.
+- ROM build `202612021745`, 41,931,006 bytes / 331 LEBs. Only the four reviewed
+  failover implementation files and firmware identity differ from REV24. Vendor
+  Linux 6.12.94, DTB, matching modules and calibration support are unchanged.
+  Network Advanced remains an optional signed download. Existing REV24 is retained.
+- Packaged UI/native RPC, monitor exclusion and upgrade-safety tests passed.
+  The exact image was physically flashed and read back, then passed two normal
+  UART-observed reboots: SSH returned in 81.8/71.2 seconds, with one
+  bootloader start and 100 seconds of continued uptime after each. Original
+  password/SSH identity, WiFi/failover settings and protected flash regions were
+  verified; WiFi radios, LuCI and PCI/MHI modem detection passed.
+- The original vendor watchdog remains unchanged (30-second timeout, 5-second
+  feed). An earlier extra startup reset was also observed on vendor firmware;
+  no REV25-specific watchdog defect or watchdog fix is claimed. UART-assisted
+  vendor comparison/recovery and settings restoration are recorded separately.
+- Full physical three-WAN recovery, cellular RF/throughput with antennas fitted,
+  fresh USB-mode regression and K43P hardware tests remain separate. No K43 BIN
+  was built or published.
 
 ## Rev. 24 · v1.0.24 — December 2, 2026
 

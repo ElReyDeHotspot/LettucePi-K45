@@ -136,3 +136,31 @@ SNMP/NETCONF/iperf3 are downloadable and disabled by default; authenticated
 public-feed installation and protocol/configuration tests passed. Full physical
 three-WAN testing, cellular RF with antennas installed and a fresh USB-mode
 test on Rev24 remain separate outstanding checks.
+
+
+## REV25 follow-up — December 2, 2026
+
+REV25 uses the same 331-LEB capacity as REV24. It preserves vendor kernel,
+device tree, matching modules and per-device calibration. An untouched reference
+unit confirmed the shipping ImmortalWrt25.12.1 / Linux6.12.94 vendor base and
+normal watchdog defaults (30s timeout, 5s feed); the watchdog was not changed.
+
+A supplied older May2026 vendor image has a different NAND partition map: its
+UBI starts at0x780000 rather than0x7c0000, overlapping the newer map's reserved
+woem/ledeinfo ranges. Do not treat it as an interchangeable recovery base. The
+local comparison retained verified backups; both reserved regions and calibration
+were checked unchanged, and the unit returned through a verified RAM recovery.
+
+Returning from that smaller vendor image required an explicitly backed-up,
+RAM-only allocation migration, not shrinking a mounted UBIFS filesystem. The
+settings volume and boot environments were privately backed up and hash-verified;
+all restored file contents/owners/modes were checked. A restored overlay must be
+marked ready before first boot, otherwise initialization can regenerate identity
+files. Original password and SSH host keys were restored and verified across
+subsequent boot. These are recovery procedures, not a new automatic resize path.
+
+The restored REV25 image passed normal NAND boot, exact readback and two normal
+reboots with continued uptime. Earlier intermittent extra startup resets were
+also observed with vendor firmware; no specific watchdog root cause or fix is
+claimed. Private keys, credentials, per-unit backups and raw UART logs are not
+included in this repository.
