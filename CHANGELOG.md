@@ -28,6 +28,22 @@
   fresh USB-mode regression and K43P hardware tests remain separate. No K43 BIN
   was built or published.
 
+### Successful stock K45P → REV25 upgrade — December 2, 2026
+
+- Verified the stock-vendor to REV25 upgrade on a fresh K45P. The installed
+  build `202612021745` and complete firmware readback match the published
+  41,931,006-byte image and SHA-256. The factory/calibration partition hash
+  matches this same unit's pre-upgrade stock capture.
+- Post-upgrade checks passed: LuCI HTTP 200, enabled Wi-Fi radios up, PCI/MHI
+  modem detected, and no serious kernel, storage or memory errors found. The
+  normal vendor watchdog remains unchanged at 30-second timeout / 5-second feed.
+- Final allocation: FIT 331 LEBs, settings 364 LEBs, recovery volume 159 LEBs.
+  The stock preview's “Unable to Determine” version relation was informational:
+  its vendor-version parser does not identify the Chester release label.
+- These fresh-unit checks are separate from the earlier unit's reboot tests.
+  Customer-setting preservation, additional controlled reboots and cellular
+  RF/throughput were not newly tested on this fresh unit.
+
 ## Rev. 24 · v1.0.24 — December 2, 2026
 
 - Replaces withdrawn Rev23. The failed unit retained its U-Boot and settings

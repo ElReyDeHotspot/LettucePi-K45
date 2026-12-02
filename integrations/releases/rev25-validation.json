@@ -49,5 +49,33 @@
     "Fresh USB-mode regression test on final REV25",
     "K43P physical validation; K43 firmware remains held"
   ],
-  "release_ready": true
+  "release_ready": true,
+  "fresh_stock_migration": {
+    "verified_date": "2026-12-02",
+    "result": "Successful stock-vendor to REV25 upgrade on a fresh K45P",
+    "stock_preview_version": "251201.00020001.R314",
+    "installed_version": "1.0.25",
+    "installed_build": "202612021745",
+    "kernel": "6.12.94",
+    "exact_published_image_readback_verified": true,
+    "factory_calibration_matches_same_unit_pre_upgrade_stock_capture": true,
+    "luci_HTTP": 200,
+    "enabled_WiFi_radios_up": true,
+    "PCI_MHI_modem_detected": true,
+    "serious_kernel_storage_memory_errors_found": false,
+    "vendor_watchdog_unchanged": true,
+    "watchdog_timeout_seconds": 30,
+    "watchdog_feed_seconds": 5,
+    "post_upgrade_allocation_LEBs": {
+      "fit": 331,
+      "rootfs_data": 364,
+      "recovery": 159
+    },
+    "stock_preview_unknown_version_relation_was_informational": true,
+    "not_newly_tested_on_this_unit": [
+      "Before/after customer-setting preservation",
+      "Additional controlled reboot/stability checks",
+      "Cellular RF and throughput"
+    ]
+  }
 }
