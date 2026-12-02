@@ -4,7 +4,7 @@
 export function valid_name(name) {
  return !!match(name || '', /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,31}$/);
 };
-function list(value) { return type(value)=='array' ? value : split(value || '', /[[:space:]]+/); }
+function list(value) { return type(value)=='array' ? value : value ? split(value, /[[:space:]]+/) : []; }
 export function config(ctx) {
  return {
   enabled:ctx.get('failover','main','enabled')=='1',
@@ -12,6 +12,7 @@ export function config(ctx) {
   primary:ctx.get('failover','main','primary') || 'cellular',
   backup:ctx.get('failover','main','backup') || 'wan',
   tertiary:ctx.get('failover','main','tertiary') || 'wifiwan',
+  disabled_links:list(ctx.get('failover','main','disabled_link')),
   primary_weight:ctx.get('failover','main','primary_weight') || '1',
   backup_weight:ctx.get('failover','main','backup_weight') || '1',
   tertiary_weight:ctx.get('failover','main','tertiary_weight') || '1',

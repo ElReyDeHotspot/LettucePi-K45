@@ -1,5 +1,28 @@
 # Changelog
 
+## Unreleased — Failover symmetry and per-link controls (December 2, 2026)
+
+
+Five equal connection-mode buttons replace the inherited four-slot layout.
+Mobile uses two equal automatic/balance controls above three equal priority
+controls; all have equal heights. Chester Sun/Night and blue selection remain.
+Each WAN card has an enable/disable switch. Excluded interfaces retain their
+order, weights and network configuration, are not probed or selected, and are
+omitted from load-balance shares. Exclusions follow interfaces across reorders.
+Older clients preserve saved exclusions. Forced disabled links and active
+all-disabled policies are rejected. At least one WAN must remain enabled when
+Failover is on; all can be disabled when global Failover is off.
+
+Native RPC, actual monitor selection/probe fixtures, UI interactions and live
+K45P Rev24 save/re-enable/restart tests passed. Original live configuration was
+restored byte-for-byte; network/WiFi/firewall settings and protected palette/
+header edits are unchanged. Desktop/mobile Sun/Night review used the actual
+view and shared CSS in an isolated browser render. K43P source is staged;
+physical K43P and full physical three-WAN tests remain pending. This is a local
+installed overlay; the published REV24 image has not been overwritten and no
+new BIN or REV has been built.
+
+
 ## Rev. 24 · v1.0.24 — December 2, 2026
 
 - Replaces withdrawn Rev23. The failed unit retained its U-Boot and settings

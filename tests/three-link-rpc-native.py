@@ -15,6 +15,7 @@ let commits=0,starts=0,pending={},ctx={
  foreach:function(p,t,cb){for(let n,v in data[p] || {})if(v['.type']==t)cb(v);},
  changes:function(p){return pending;},
  set:function(p,s,k,v){data[p][s][k]=v;return true;},
+ delete:function(p,s,k){delete data[p][s][k];return true;},
  commit:function(p){commits++;return true;}
 };
 function cursor(){return ctx;}
@@ -46,7 +47,21 @@ check(!api.failover.set_config.call(request({tertiary:'lan'})).success,'LAN upli
 dump[2].l3_device='wan';check(!api.failover.set_config.call(request()).success,'Same physical device accepted');dump[2].l3_device='phy0-sta0';
 pending={main:{mode:'auto'}};check(!api.failover.set_config.call(request()).success,'Pending UCI changes overwritten');pending={};
 check(commits==saved && starts==saved,'Rejected settings caused writes/service starts');
-check(api.failover.set_config.call(request({mode:'auto'})).success,'Automatic mode rejected');
+for(let bad in ['wan,wan','lan','wifiwan;reboot',sprintf('%101s','x')]) check(!api.failover.set_config.call(request({disabled_links:bad})).success,'Invalid exclusions accepted');
+check(api.failover.set_config.call(request({disabled_links:'wan'})).success,'Disabled Ethernet rejected');
+check(data.failover.main.disabled_link[0]=='wan','Exclusion not persisted');
+check(api.failover.set_config.call(request()).success,'Old client should preserve exclusions');
+check(data.failover.main.disabled_link[0]=='wan','Old client erased exclusions');
+check(!api.failover.test_start.call({args:{role:'secondary',notice:'1'}}).success,'Disabled link test accepted');
+check(!api.failover.set_config.call(request({mode:'cell'})).success,'Forced disabled link accepted');
+check(!api.failover.set_config.call(request({disabled_links:'cellular,wan,wifiwan'})).success,'All-off active failover accepted');
+data.misectel.network_defaults={optional_wan_mode:'lan'};
+check(api.failover.set_config.call(request({mode:'auto'})).success,'Disabled WAN should not require WAN socket mode');
+data.misectel.network_defaults.optional_wan_mode='wan';
+check(api.failover.set_config.call(request({disabled_links:''})).success,'Re-enable all rejected');
+check(!data.failover.main.disabled_link,'Re-enable must remove saved exclusions');
+check(api.failover.set_config.call(request({enabled:'0',disabled_links:'cellular,wan,wifiwan'})).success,'All-off should be allowed when global Failover is off');
+check(api.failover.set_config.call(request({mode:'auto',disabled_links:''})).success,'Automatic mode rejected');
 let cfg=api.failover.status.call().config;
 check(cfg.mode=='auto' && cfg.primary=='cellular' && cfg.backup=='wan' && cfg.tertiary=='wifiwan','Default failover order changed');
 check(cfg.primary_weight=='1' && cfg.backup_weight=='2' && cfg.tertiary_weight=='3','Status lost stored weights');

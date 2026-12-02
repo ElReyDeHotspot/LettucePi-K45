@@ -26,14 +26,21 @@ log() {
 }
 
 add_target() { targets="$targets $1"; }
+add_disabled() { disabled_links="$disabled_links $1"; }
 load_cfg() {
 	local old_primary="$primary" old_backup="$backup" old_tertiary="$tertiary"
+	local old_disabled="$disabled_links"
 	config_load failover
 	config_get enabled main enabled 0
 	config_get mode main mode auto
 	config_get primary main primary cellular
 	config_get backup main backup wan
 	config_get tertiary main tertiary wifiwan
+	disabled_links=""; config_list_foreach main disabled_link add_disabled
+	w_enabled=1; c_enabled=1; t_enabled=1
+	case " $disabled_links " in *" $primary "*) w_enabled=0;; esac
+	case " $disabled_links " in *" $backup "*) c_enabled=0;; esac
+	case " $disabled_links " in *" $tertiary "*) t_enabled=0;; esac
 	config_get primary_weight main primary_weight 1
 	config_get backup_weight main backup_weight 1
 	config_get tertiary_weight main tertiary_weight 1
@@ -53,11 +60,20 @@ load_cfg() {
 	# Health counters belong to interfaces, not the left/right position.
 	# Recheck a newly assigned primary immediately instead of carrying an
 	# unplugged WAN's failure history onto an already healthy cellular link.
-	if [ "$primary" != "$old_primary" ] || [ "$backup" != "$old_backup" ] || [ "$tertiary" != "$old_tertiary" ]; then
+	if [ "$primary" != "$old_primary" ] || [ "$backup" != "$old_backup" ] || [ "$tertiary" != "$old_tertiary" ] || [ "$disabled_links" != "$old_disabled" ]; then
 		wan_state=unknown; wan_ok=0; wan_bad=0; wan_rtt=""
 		cell_state=unknown; cell_ok=0; cell_bad=0; cell_rtt=""; active=wan
 		third_state=unknown; third_ok=0; third_bad=0; third_rtt=""
 	fi
+}
+
+# Exclude administratively disabled links without changing netifd or the modem.
+# Clear stale health so re-enabling starts with fresh probes.
+mask_disabled_links() {
+    [ "${w_enabled:-1}" = 1 ] || { w_up=0; w_dev=-; wan_state=disabled; wan_ok=0; wan_bad=0; wan_rtt=""; }
+    [ "${c_enabled:-1}" = 1 ] || { c_up=0; c_dev=-; cell_state=disabled; cell_ok=0; cell_bad=0; cell_rtt=""; }
+    [ "${t_enabled:-1}" = 1 ] || { t_up=0; t_dev=-; third_state=disabled; third_ok=0; third_bad=0; third_rtt=""; }
+    return 0
 }
 
 # iface -> "up dev gw ip"
@@ -233,6 +249,7 @@ while :; do
 	set -- $(iface_info "$primary"); w_up=$1 w_dev=$2 w_gw=$3 w_ip=$4
 	set -- $(iface_info "$backup");  c_up=$1 c_dev=$2 c_gw=$3 c_ip=$4
 	set -- $(iface_info "$tertiary"); t_up=$1 t_dev=$2 t_gw=$3 t_ip=$4
+	mask_disabled_links
 	if [ "$enabled" = 1 ] && ! probe_routes; then clear_route; write_status; sleep "$interval"; continue; fi
 
 	if [ "$w_up" = 1 ] && [ "$w_dev" != - ] && probe "$w_dev"; then
@@ -265,6 +282,7 @@ while :; do
 	[ "$third_bad" -ge "$fail_count" ] && third_state=down
 	[ "$third_ok" -ge "$recover_count" ] && third_state=up
 	[ "$third_state" = unknown ] && [ "$third_ok" -ge 1 ] && third_state=up
+	mask_disabled_links
 
 	if [ "$enabled" != 1 ]; then
 		set_active wan "failover disabled"
@@ -278,9 +296,9 @@ while :; do
 			elif [ "$wan_state" = up ]; then set_active wan "Only Primary has internet"
 			elif [ "$third_state" = up ]; then set_active third "Only Tertiary has internet"
 			else set_active none "No healthy internet connection"; fi ;;
-		wan)  set_active wan "forced by user" ;;
-		cell) set_active cell "forced by user" ;;
-		third) set_active third "forced by user" ;;
+		wan)  if [ "${w_enabled:-1}" = 1 ]; then set_active wan "forced by user"; else set_active none "Primary disabled"; fi ;;
+		cell) if [ "${c_enabled:-1}" = 1 ]; then set_active cell "forced by user"; else set_active none "Secondary disabled"; fi ;;
+		third) if [ "${t_enabled:-1}" = 1 ]; then set_active third "forced by user"; else set_active none "Tertiary disabled"; fi ;;
 		auto)
 			if [ "$wan_state" = up ]; then set_active wan "Primary healthy"
 			elif [ "$cell_state" = up ]; then set_active cell "Secondary has internet"

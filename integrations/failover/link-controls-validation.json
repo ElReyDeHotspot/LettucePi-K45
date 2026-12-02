@@ -1,0 +1,38 @@
+{
+  "router": "K45P Rev24",
+  "scope": "Local installed overlay, not baked into published Rev24",
+  "live_checks": [
+    "wan exclusion and link-test rejection",
+    "cell exclusion and link-test rejection",
+    "third exclusion and link-test rejection",
+    "re-enable removes exclusions",
+    "exclusions persist across monitor restart",
+    "all-disabled and forced-disabled active policies rejected without writes"
+  ],
+  "original_settings_restored": true,
+  "network_wireless_firewall_unchanged": true,
+  "simulated_monitor_selection_and_probe_tests_passed": true,
+  "native_ucode_rpc_tests_passed": true,
+  "physical_three_wan_test": false,
+  "desktop_buttons_equal_width": 208,
+  "all_mode_button_heights": 60,
+  "mobile_css_width": 375,
+  "mobile_top_row_widths": [
+    126.984375,
+    127
+  ],
+  "mobile_bottom_row_widths": [
+    82.65625,
+    82.671875,
+    82.65625
+  ],
+  "mobile_horizontal_overflow": false,
+  "sun_and_night_checked": true,
+  "visual_scope": "Isolated browser render of actual view and shared Chester CSS; authenticated router browser session unavailable",
+  "new_firmware_built": false,
+  "published_rev24_artifact_unchanged": true,
+  "k43_source_staged": true,
+  "k45_source_staged": true,
+  "protected_palette_header_unchanged": true,
+  "final_live_js_hash_verified": true
+}

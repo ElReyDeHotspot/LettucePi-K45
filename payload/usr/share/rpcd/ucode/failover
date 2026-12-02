@@ -74,7 +74,7 @@ function usesWanSocket(ctx, name) {
 }
 function needsWanSocket(ctx, a) {
     let names=a.mode=='wan'?[a.primary]:a.mode=='cell'?[a.backup]:a.mode=='third'?[a.tertiary]:[a.primary,a.backup,a.tertiary];
-    for(let name in names) if(usesWanSocket(ctx,name)) return true;
+    for(let name in names) if(index(a.disabled_links,name)<0 && usesWanSocket(ctx,name)) return true;
     return false;
 }
 
@@ -96,6 +96,8 @@ return { failover: {
             let a=request.args;
             if (a.role!='primary' && a.role!='secondary' && a.role!='tertiary' && index(testLinks,a.role)<0) return invalid('Choose a test connection.');
             if (a.notice!='1') return invalid('Review the M-Lab privacy notice before starting.');
+            let c=config(cursor()), name=a.role=='primary'?c.primary:a.role=='secondary'?c.backup:a.role=='tertiary'?c.tertiary:a.role;
+            if(index(c.disabled_links,name)>=0) return invalid('Enable this link and save before testing it.');
             let f=popen('/usr/libexec/chester-link-test start '+a.role,'r');
             if (!f) return invalid('The link-test service is unavailable.');
             let text=f.read('all');f.close();
@@ -109,7 +111,7 @@ return { failover: {
         try {return json(text);} catch(e) {return invalid('Could not cancel the test.');}
     }},
     set_config: {
-        args:{enabled:'String',mode:'String',primary:'String',backup:'String',targets:'String',interval:'String',fail_count:'String',recover_count:'String',timeout:'String',tertiary:'String',primary_weight:'String',backup_weight:'String',tertiary_weight:'String'},
+        args:{enabled:'String',mode:'String',primary:'String',backup:'String',targets:'String',interval:'String',fail_count:'String',recover_count:'String',timeout:'String',tertiary:'String',primary_weight:'String',backup_weight:'String',tertiary_weight:'String',disabled_links:'String'},
         call:function(request) {
             let a=request.args, ctx=cursor();
             a.tertiary=a.tertiary || config(ctx).tertiary;
@@ -125,6 +127,24 @@ return { failover: {
             if (!match(a.primary || '', /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,31}$/) || !match(a.backup || '', /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,31}$/)) return invalid('Choose valid uplink interfaces.');
             if (a.primary == a.backup) return invalid('Primary and backup must be different interfaces.');
             if(!match(a.tertiary || '',/^[A-Za-z0-9_][A-Za-z0-9_.-]{0,31}$/) || a.tertiary==a.primary || a.tertiary==a.backup) return invalid('Choose three different uplink interfaces.');
+            let selected=[a.primary,a.backup,a.tertiary], disabled=[];
+            if(a.disabled_links==null) {
+                // Old clients preserve participation for interfaces they retain.
+                for(let name in config(ctx).disabled_links) if(index(selected,name)>=0) push(disabled,name);
+            } else {
+                if(length(a.disabled_links)>100) return invalid('Invalid disabled links.');
+                for(let name in split(a.disabled_links,',')) {
+                    if(!length(name)) continue;
+                    if(index(selected,name)<0 || index(disabled,name)>=0) return invalid('Choose valid disabled links.');
+                    push(disabled,name);
+                }
+            }
+            a.disabled_links=disabled;
+            if(a.enabled=='1') {
+                if(length(disabled)==3) return invalid('Keep at least one link enabled, or turn Failover off.');
+                let only=a.mode=='wan'?a.primary:a.mode=='cell'?a.backup:a.mode=='third'?a.tertiary:null;
+                if(only && index(disabled,only)>=0) return invalid('Enable the selected link or choose Automatic or Load Balance.');
+            }
             let connection=connect(), interfaces=connection?.call('network.interface','dump',{})?.interface || [], devices=[];
             if(connection) connection.disconnect();
             for(let name in [a.primary,a.backup,a.tertiary]) {
@@ -152,6 +172,8 @@ return { failover: {
             }
             for (let key in ['enabled','mode','primary','backup','tertiary','primary_weight','backup_weight','tertiary_weight','interval','fail_count','recover_count']) ctx.set('failover','main',key,a[key]);
             ctx.set('failover','main','timeout',probeTimeout);
+            if(length(disabled)) ctx.set('failover','main','disabled_link',disabled);
+            else ctx.delete('failover','main','disabled_link');
             ctx.set('failover','main','target',targets);
             if (ctx.commit('failover') !== true) return invalid('Could not save Failover settings.');
             let f=popen('touch /tmp/failover.kick; /etc/init.d/failover enabled || /etc/init.d/failover enable; /etc/init.d/failover running || /etc/init.d/failover start','r');
