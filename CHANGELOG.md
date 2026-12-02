@@ -1,6 +1,18 @@
 # Changelog
 
-## Unreleased — Failover symmetry and per-link controls (December 2, 2026)
+## Rev. 25 · v1.0.25 — December 2, 2026 (local build)
+
+ROM build `202612021745`, 41,931,006 bytes / 331 LEBs. Only the four reviewed
+failover implementation files and firmware identity differ from the verified
+REV24 base; all other files, permissions, kernel/DTB/modules and calibration
+handling remain unchanged. Advanced remains optional. Packaged UI/native RPC,
+monitor exclusion and upgrade-safety fixtures passed. On the verified local
+REV24 router, the exact REV25 image passed hash, live allocation and stock
+`sysupgrade -T` checks without flashing, rebooting or changing settings.
+Existing signing trust and the revision-zero app baseline were verified.
+This full image has not been flashed/boot-tested or published. Physical
+three-WAN, cellular RF, USB-mode and K43P hardware checks remain separate.
+
 
 
 Five equal connection-mode buttons replace the inherited four-slot layout.
