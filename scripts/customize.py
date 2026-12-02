@@ -164,6 +164,14 @@ for folder in ['usr/bin','usr/sbin','usr/libexec','usr/share/rpcd/ucode','etc/in
     for p in (repo/'payload'/folder).rglob('*') if (repo/'payload'/folder).exists() else []:
         if p.is_file():(root/p.relative_to(repo/'payload')).chmod(0o755)
 (root/'usr/share/rpcd/ucode/misectel').chmod(0o755)
+# rpcd also checks inherited vendor files, not just files in this payload.
+# Normalize every module/ACL after overlaying Windows-hosted source files.
+for folder in ['usr/share/rpcd/ucode','usr/share/rpcd/acl.d']:
+    for module in (root/folder).glob('*'):
+        if module.is_file() and not module.is_symlink():module.chmod(0o644)
+
+for module in (root/'usr/share/ucode/chester').glob('*.uc'):
+    module.chmod(0o644)
 
 # Preserve binary contents and architecture of the bundled tpws engine.
 assert (root/'usr/sbin/tpws').read_bytes()[:4]==b'\x7fELF'

@@ -25,7 +25,8 @@ Custom firmware and OTA updates for the Chester K45P.
 ## Features
 
 - Live cellular overview, dual SIM with hot-plug, and provider-aware band/tower scans.
-- Failover, load balancing and isolated Guest Wi-Fi.
+- Cellular/Ethernet/WiFi WAN failover, adjustable three-link load balancing and isolated Guest Wi-Fi.
+- Network Advanced: SNMPv3, NETCONF monitoring/configuration and on-demand iperf3.
 - Live Traffic, Block Lists, Cloudflare and DMZ.
 - Built-in Ookla and M-Lab speed tests.
 - Wi-Fi 7 with optional separate MLO, VLANs, fan control, TTL/HL and terminal.
@@ -33,15 +34,15 @@ Custom firmware and OTA updates for the Chester K45P.
 
 ## Firmware
 
-Latest published: **Rev. 22 · v1.0.22** — USB modem discovery, USB ECM IPv6 and Quick Start skipping.
+Latest published: **Rev. 23 · v1.0.23** — WiFi as WAN, three-link weighted load balancing and Network Advanced controls.
 
-[Download firmware](firmware/LettucePi-K45P-1.0.22-sysupgrade.itb) ·
+[Download firmware](firmware/LettucePi-K45P-1.0.23-sysupgrade.itb) ·
 [Release manifest](firmware/latest.json)
 
 Use **Overview → Update** to install updates. Rev. 20 enables small signed app updates.
 Earlier releases receive the latest full revision through their existing OTA path; keep settings enabled.
 If an app-enabled router offers only an app update, install the signed discovery
-repair first, reconnect, then check again for Rev. 22. No SSH is needed.
+repair first, reconnect, then check again for the latest REV. No SSH is needed.
 For fresh vendor routers, run [Update-K45P.cmd](scripts/Update-K45P.cmd).
 The Windows installer erases saved settings.
 

@@ -1,0 +1,22 @@
+{
+  "revision": 23,
+  "version": "1.0.23",
+  "build": "202612020509",
+  "size": 44757246,
+  "sha256": "23d269d06a1138dfc15a45c52d068eac28eecf61f7c48c55dc7aa8e2ba5309ce",
+  "vendor_kernel_dtb_unchanged": true,
+  "original_package_versions_preserved_except_existing_reviewed_secure_web": true,
+  "calibration_preserved": true,
+  "protected_palette_header_excluded": true,
+  "credentials_absent": true,
+  "management_defaults_off": true,
+  "wifiwan_defaults_off": true,
+  "packaged_ui_fixtures_passed": true,
+  "full_physical_three_link_test": false,
+  "flashed": false,
+  "boot_tested": false,
+  "stock_sysupgrade_test_passed": true,
+  "validation_on": "K45P running Rev22",
+  "router_settings_and_boot_unchanged": true,
+  "sysupgrade_test_output": "Signature check OK"
+}

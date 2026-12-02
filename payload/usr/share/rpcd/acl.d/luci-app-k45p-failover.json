@@ -1,6 +1,6 @@
 {
   "luci-app-k45p-failover": {
-    "description": "Manage physical WAN and cellular failover",
+    "description": "Manage three WAN priorities and weighted load balancing",
     "read": {
       "ubus": {
         "failover": [
