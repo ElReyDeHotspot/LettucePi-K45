@@ -1,12 +1,12 @@
 {
   "product": "K45P",
   "board": "misectel,m02k45",
-  "version": "1.0.23",
-  "built": "2026-12-02",
-  "build": "202612020509",
-  "bin": "23",
-  "sha256": "23d269d06a1138dfc15a45c52d068eac28eecf61f7c48c55dc7aa8e2ba5309ce",
-  "size": 44757246,
-  "url": "https://raw.githubusercontent.com/ElReyDeHotspot/LettucePi-K45/main/firmware/LettucePi-K45P-1.0.23-sysupgrade.itb",
-  "notes": "Adds WiFi as WAN, three-link weighted IPv4 load balancing and Network Advanced controls for SNMPv3, NETCONF and iperf3.\nDefault priority: Cellular, Ethernet, WiFi. Management services and WiFi WAN default off. Retains MLO, PCI/USB modem support and vendor hardware support.\nK45P cellular/WiFi overlay tests and image validation passed. Full physical three-link and Rev23 boot testing remain pending."
+  "version": "1.0.22",
+  "built": "2026-11-29",
+  "build": "202611292100",
+  "bin": "22",
+  "sha256": "e24caa121bc70417be760825714872ef6ef68208324e83692251237e6ce4a2e5",
+  "size": 42901758,
+  "url": "https://raw.githubusercontent.com/ElReyDeHotspot/LettucePi-K45/main/firmware/LettucePi-K45P-1.0.22-sysupgrade.itb",
+  "notes": "Adds USB modem discovery, RM551E ECM IPv6 and Skip Setup. Checks signed full firmware alongside app updates with explicit install routing. Retains optional MLO and vendor hardware support."
 }

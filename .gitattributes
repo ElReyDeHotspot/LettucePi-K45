@@ -10,10 +10,3 @@ payload/usr/share/chester/ookla/speedtest.md -whitespace
 # Preserve third-party traffic-engine licenses as distributed.
 integrations/traffic/licenses/* -whitespace
 payload/usr/share/chester/traffic-licenses/* -whitespace
-
-# Preserve upstream management licenses, schemas and generated source whitespace.
-integrations/management/licenses/* -whitespace
-integrations/management/netopeer2/** -whitespace
-payload/usr/share/chester-management/modules/* -whitespace
-# This exact upstream file is CRLF; its published build hash covers those bytes.
-integrations/management/netopeer2/compat/compat.h -text

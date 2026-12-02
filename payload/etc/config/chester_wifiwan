@@ -1,3 +1,0 @@
-config wifiwan 'main'
-	option enabled '0'
-	option chester_managed 'wifiwan-v1'

@@ -39,8 +39,6 @@ sed -i -e '/\/misectel\//d' -e '/\/qmodem\//d' -e '/\/video\//d' "$R/etc/apk/rep
   "$REPO"/integrations/secure-web/packages/*.apk
 (cd "$REPO/integrations/cloudflare"; sha256sum -c SHA256SUMS)
 (cd "$REPO/payload/usr/lib/chester/wifi-check"; sha256sum -c SHA256SUMS)
-CHESTER_APK="$APK" python3 "$REPO/scripts/stage-management.py" "$R"
-CHESTER_APK="$APK" python3 "$REPO/scripts/stage-wifiwan.py" "$R"
 python3 "$REPO/scripts/customize.py" "$R"
 node "$REPO/scripts/titlecase-ui.cjs" "$R/www/luci-static/resources/view" --write
 for scope in protocol tools misectel ui.js form.js; do

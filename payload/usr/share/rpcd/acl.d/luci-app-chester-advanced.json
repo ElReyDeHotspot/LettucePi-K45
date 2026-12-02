@@ -1,1 +1,0 @@
-{"luci-app-chester-advanced":{"description":"Manage SNMP, NETCONF and bounded iperf3 jobs","read":{"ubus":{"chester.advanced":["status"]}},"write":{"ubus":{"chester.advanced":["configure","iperf_stop"]}}}}

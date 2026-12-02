@@ -6,7 +6,7 @@ STATE=/tmp/chester-link-test
 LOCK=/tmp/chester-link-test.lock
 mkdir -p "$STATE"
 reply() { json_init; json_add_boolean success "$1"; json_add_string error "$2"; json_dump; }
-valid_role() { case "$1" in primary|secondary|tertiary|wan|pcie0|wwan0|cellular|wifiwan) return 0;; *) return 1;; esac; }
+valid_role() { case "$1" in primary|secondary) return 0;; *) return 1;; esac; }
 owned_pid() {
     testpid=$(cat "$LOCK/pid" 2>/dev/null)
     case "$testpid" in ''|*[!0-9]*) return 1;; esac
@@ -20,7 +20,7 @@ case "$1" in
 start)
     if [ -d /tmp/chester-sim.lock ] && [ "${CHESTER_SIM_TEST:-0}" != 1 ]; then reply 0 'Wait for SIM selection to finish.'; exit; fi
     role=$2
-    valid_role "$role" || { reply 0 'Choose Primary, Secondary or Tertiary.'; exit; }
+    valid_role "$role" || { reply 0 'Choose Primary or Secondary.'; exit; }
     if [ -d "$LOCK" ]; then
         if owned_pid; then reply 0 'Another link test is running. Wait or cancel it first.'; exit; fi
         # A recently created lock can belong to a start request still launching.
@@ -30,21 +30,17 @@ start)
     fi
     mkdir "$LOCK" 2>/dev/null || { reply 0 'Another link test is starting.'; exit; }
     config_load failover
-    case "$role" in
-        primary) config_get iface main primary cellular ;;
-        secondary) config_get iface main backup wan ;;
-        tertiary) config_get iface main tertiary wifiwan ;;
-        *) iface=$role ;;
-    esac
+    if [ "$role" = primary ]; then config_get iface main primary wan
+    else config_get iface main backup pcie0; fi
     case "$iface" in ''|*[!a-zA-Z0-9_.-]*) rmdir "$LOCK"; reply 0 'Invalid uplink interface.'; exit;; esac
-    info=$(/usr/libexec/chester-uplink json "$iface" 2>/dev/null)
-    up=$(jsonfilter -s "$info" -e '@.ready')
-    dev=$(jsonfilter -s "$info" -e '@.device')
-    addr=$(jsonfilter -s "$info" -e '@.address')
-    gw=$(jsonfilter -s "$info" -e '@.gateway')
+    info=$(ubus -S call "network.interface.$iface" status 2>/dev/null)
+    up=$(jsonfilter -s "$info" -e '@.up')
+    dev=$(jsonfilter -s "$info" -e '@.l3_device')
+    addr=$(jsonfilter -s "$info" -e '@["ipv4-address"][0].address')
+    gw=$(jsonfilter -s "$info" -e '@.route[@.target="0.0.0.0"].nexthop' | head -n1)
     case "$dev" in ''|*[!a-zA-Z0-9_.:-]*) up=false;; esac
     if [ "$up" != true ] || [ -z "$addr" ]; then rmdir "$LOCK"; reply 0 'This connection has no IPv4 link. Connect it first.'; exit; fi
-    if { [ "$iface" = wan ] || [ "$dev" = wan ]; } && [ "$(uci -q get misectel.network_defaults.optional_wan_mode)" = lan ]; then rmdir "$LOCK"; reply 0 'Change this socket from LAN to WAN first.'; exit; fi
+    if [ "$dev" = wan ] && [ "$(uci -q get misectel.network_defaults.optional_wan_mode)" = lan ]; then rmdir "$LOCK"; reply 0 'Change this socket from LAN to WAN first.'; exit; fi
     if [ ! -x /usr/libexec/chester-ndt7 ]; then rmdir "$LOCK"; reply 0 'The NDT7 engine is not installed.'; exit; fi
     other=$(ip -4 route show table 225 2>/dev/null | grep -v 'proto 225' || true)
     rule=$(ip -4 rule show | grep '^22190:' || true)
