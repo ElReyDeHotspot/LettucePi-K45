@@ -10,8 +10,20 @@ monitor exclusion and upgrade-safety fixtures passed. On the verified local
 REV24 router, the exact REV25 image passed hash, live allocation and stock
 `sysupgrade -T` checks without flashing, rebooting or changing settings.
 Existing signing trust and the revision-zero app baseline were verified.
-This full image has not been flashed/boot-tested or published. Physical
-three-WAN, cellular RF, USB-mode and K43P hardware checks remain separate.
+Actual retained-settings flash and first NAND boot passed; exact flash readback,
+MTD0–5/calibration and password hashes match. Saved WiFi state, PCI/MHI and LuCI
+work, and the reviewed failover files are baked into ROM. The controlled stock
+reboot test FAILED its single-boot criterion: UART captured two bootloader
+starts, with one additional watchdog restart before SSH returned after 140.5s.
+The returned boot stayed up for the following 100s. The cause is unproven;
+similar intermittent restart observations occurred during REV24 testing.
+This is not the REV23 missing-FIT failure. The unit is online on REV25, but
+publication is held pending diagnosis. Runtime settings differences are the
+vendor modem/boost whitelist, AT-port discovery and existing Chester MTU-owned
+firewall includes/MTU-fix handling; no unrelated customer config changes found.
+The MTU writer restricts firewall permissions to0600. Physical three-WAN,
+cellular RF, USB-mode and K43P hardware checks remain separate.
+
 
 
 
