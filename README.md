@@ -58,3 +58,7 @@ APK_TOOLS=/path/to/apk3 FWTOOL=/path/to/fwtool \
 ```
 
 [Changelog](CHANGELOG.md) · [Base provenance](provenance.json) · [Release verification](firmware/SECURITY.md)
+
+## Recovery
+
+[Verified K45P UART/TFTP recovery to Rev. 22](RECOVERY.md), preserving calibration and surviving settings.

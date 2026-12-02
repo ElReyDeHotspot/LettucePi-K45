@@ -1,5 +1,19 @@
 # Changelog
 
+## December 2, 2026 — Optional Network Advanced package
+
+Added signed `chester-network-advanced` to the existing Chester APK feed:
+SNMPv3, NETCONF monitoring/configuration and iperf3 are installed on demand.
+Management services default off. Existing package signatures/artifacts are
+preserved. Authenticated install and unchanged existing package versions verified on
+K45P Rev24. SNMPv3 monitoring/SET persistence, NETCONF monitoring/configuration
+and rollback, and iperf3 upload/reverse/UDP passed on the physical K45P.
+Management listeners remain off after installation. Physical K43P tests remain pending. No new
+full firmware is published by this feed update.
+
+Documented the verified Rev23 → Rev22 UART/TFTP recovery, unchanged calibration/settings evidence and required capacity/write/boot checks in `RECOVERY.md`.
+
+
 ## Rev. 22 · v1.0.22 — November 29, 2026
 
 - Added automatic USB discovery when the paired PCIe endpoint is absent;

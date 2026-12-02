@@ -10,3 +10,6 @@ payload/usr/share/chester/ookla/speedtest.md -whitespace
 # Preserve third-party traffic-engine licenses as distributed.
 integrations/traffic/licenses/* -whitespace
 payload/usr/share/chester/traffic-licenses/* -whitespace
+chesterAPK/** -text
+chesterAPK/chester-network-advanced/native/netopeer2/** -whitespace
+chesterAPK/chester-network-advanced/upstream/*COPYING -whitespace
