@@ -33,15 +33,15 @@ Custom firmware and OTA updates for the Chester K45P.
 
 ## Firmware
 
-Latest published: **Rev. 22 · v1.0.22** — USB modem discovery, USB ECM IPv6 and Quick Start skipping.
+Latest published: **Rev. 24 · v1.0.24** — boot-tested upgrade safety, WiFi as WAN, three-link balancing and optional Network Advanced.
 
-[Download firmware](firmware/LettucePi-K45P-1.0.22-sysupgrade.itb) ·
+[Download firmware](firmware/LettucePi-K45P-1.0.24-sysupgrade.itb) ·
 [Release manifest](firmware/latest.json)
 
 Use **Overview → Update** to install updates. Rev. 20 enables small signed app updates.
 Earlier releases receive the latest full revision through their existing OTA path; keep settings enabled.
 If an app-enabled router offers only an app update, install the signed discovery
-repair first, reconnect, then check again for Rev. 22. No SSH is needed.
+repair first, reconnect, then check again for the latest REV. No SSH is needed.
 For fresh vendor routers, run [Update-K45P.cmd](scripts/Update-K45P.cmd).
 The Windows installer erases saved settings.
 

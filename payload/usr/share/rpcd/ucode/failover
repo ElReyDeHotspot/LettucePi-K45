@@ -2,19 +2,23 @@
 'use strict';
 import { open, popen } from 'fs';
 import { cursor } from 'uci';
+import { connect } from 'ubus';
+import {config as uplinkConfig, snapshot, resolve, internal_network} from '/usr/share/ucode/chester/uplink.uc';
+
+const testLinks = ['wan','pcie0','wwan0','cellular','wifiwan'];
+
+function linkConnections(ctx) {
+    let connection=connect(), out={};
+    if (!connection) return out;
+    let interfaces=connection.call('network.interface','dump',{})?.interface || [];
+    out=snapshot(ctx,interfaces);
+    for(let name in testLinks) if(!out[name]) out[name]=resolve(ctx,interfaces,name);
+    connection.disconnect();
+    return out;
+}
 
 function config(ctx) {
-    return {
-        enabled: ctx.get('failover','main','enabled') == '1',
-        mode: ctx.get('failover','main','mode') || 'auto',
-        primary: ctx.get('failover','main','primary') || 'wan',
-        backup: ctx.get('failover','main','backup') || 'pcie0',
-        targets: ctx.get('failover','main','target') || ['1.1.1.1','8.8.8.8'],
-        interval: ctx.get('failover','main','interval') || '2',
-        fail_count: ctx.get('failover','main','fail_count') || '1',
-        recover_count: ctx.get('failover','main','recover_count') || '3',
-        timeout: ctx.get('failover','main','timeout') || '1'
-    };
+    return uplinkConfig(ctx);
 }
 function validNumber(s, lo, hi) {
     return match(s || '', /^[0-9]+$/) && +s >= lo && +s <= hi;
@@ -30,7 +34,7 @@ function testStatus() {
     let pid=trim(readText(lock+'pid')), role=trim(readText(lock+'role'));
     let running=!!match(pid,/^[0-9]+$/) && !!length(readText('/proc/'+pid+'/status'));
     let out={running:running,role:running?role:'',results:[]};
-    for (let r in ['primary','secondary']) {
+    for (let r in ['primary','secondary','tertiary', ...testLinks]) {
         let path=base+r+'/', text=readText(path+'meta.json'), meta;
         if (!length(text)) continue;
         try { meta=json(text); } catch(e) { continue; }
@@ -69,8 +73,9 @@ function usesWanSocket(ctx, name) {
     return dev == 'wan' || dev == '@wan';
 }
 function needsWanSocket(ctx, a) {
-    return (a.mode != 'cell' && usesWanSocket(ctx, a.primary)) ||
-           (a.mode != 'wan' && usesWanSocket(ctx, a.backup));
+    let names=a.mode=='wan'?[a.primary]:a.mode=='cell'?[a.backup]:a.mode=='third'?[a.tertiary]:[a.primary,a.backup,a.tertiary];
+    for(let name in names) if(usesWanSocket(ctx,name)) return true;
+    return false;
 }
 
 return { failover: {
@@ -82,13 +87,14 @@ return { failover: {
         out.wan_is_lan=ctx.get('misectel','network_defaults','optional_wan_mode') == 'lan';
         out.vendor_failover=ctx.get('misectel','wan5g_switch','enabled') == '1';
         out.link_tests=testStatus();
+        out.link_connections=linkConnections(ctx);
         return out;
     }},
     test_start: {
         args:{role:'String',notice:'String'},
         call:function(request) {
             let a=request.args;
-            if (a.role!='primary' && a.role!='secondary') return invalid('Choose Primary or Secondary.');
+            if (a.role!='primary' && a.role!='secondary' && a.role!='tertiary' && index(testLinks,a.role)<0) return invalid('Choose a test connection.');
             if (a.notice!='1') return invalid('Review the M-Lab privacy notice before starting.');
             let f=popen('/usr/libexec/chester-link-test start '+a.role,'r');
             if (!f) return invalid('The link-test service is unavailable.');
@@ -103,13 +109,32 @@ return { failover: {
         try {return json(text);} catch(e) {return invalid('Could not cancel the test.');}
     }},
     set_config: {
-        args:{enabled:'String',mode:'String',primary:'String',backup:'String',targets:'String',interval:'String',fail_count:'String',recover_count:'String',timeout:'String'},
+        args:{enabled:'String',mode:'String',primary:'String',backup:'String',targets:'String',interval:'String',fail_count:'String',recover_count:'String',timeout:'String',tertiary:'String',primary_weight:'String',backup_weight:'String',tertiary_weight:'String'},
         call:function(request) {
             let a=request.args, ctx=cursor();
+            a.tertiary=a.tertiary || config(ctx).tertiary;
+            for(let key in ['primary_weight','backup_weight','tertiary_weight']) {
+                // Older clients omit these fields: preserve the saved weights.
+                if(a[key]==null || a[key]=='') a[key]=config(ctx)[key];
+                if(!validNumber(a[key],1,100)) return invalid('Each load balance weight must be a whole number from 1 to 100.');
+                a[key]=sprintf('%d',+a[key]);
+            }
+            if(length(ctx.changes('failover') || {})) return invalid('Finish pending Failover changes before saving.');
             if (a.enabled != '0' && a.enabled != '1') return invalid('Invalid enabled value.');
-            if (a.mode != 'auto' && a.mode != 'balance' && a.mode != 'wan' && a.mode != 'cell') return invalid('Choose Automatic, Load Balance, Primary only, or Secondary only.');
+            if (index(['auto','balance','wan','cell','third'],a.mode)<0) return invalid('Choose a supported connection mode.');
             if (!match(a.primary || '', /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,31}$/) || !match(a.backup || '', /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,31}$/)) return invalid('Choose valid uplink interfaces.');
             if (a.primary == a.backup) return invalid('Primary and backup must be different interfaces.');
+            if(!match(a.tertiary || '',/^[A-Za-z0-9_][A-Za-z0-9_.-]{0,31}$/) || a.tertiary==a.primary || a.tertiary==a.backup) return invalid('Choose three different uplink interfaces.');
+            let connection=connect(), interfaces=connection?.call('network.interface','dump',{})?.interface || [], devices=[];
+            if(connection) connection.disconnect();
+            for(let name in [a.primary,a.backup,a.tertiary]) {
+                let link=resolve(ctx,interfaces,name);
+                if(link.internal || internal_network(ctx,name,link.device)) return invalid('LAN and access-point networks cannot be WAN uplinks.');
+                if(length(link.device)) {
+                    if(index(devices,link.device)>=0) return invalid('Two priorities resolve to the same uplink device.');
+                    push(devices,link.device);
+                }
+            }
             if (!validNumber(a.interval,2,300) || !validNumber(a.fail_count,1,60) || !validNumber(a.recover_count,1,120)) return invalid('Check interval must be 2–300 seconds; failure count 1–60; recovery count 1–120.');
             let probeTimeout=a.timeout || ctx.get('failover','main','timeout') || '1';
             if (!validNumber(probeTimeout,1,5)) return invalid('Probe timeout must be 1–5 seconds.');
@@ -125,7 +150,7 @@ return { failover: {
                 if (ctx.get('misectel','wan5g_switch','enabled') == '1') return invalid('Turn off the existing WAN/cellular switch before enabling Failover.');
                 if (needsWanSocket(ctx,a) && ctx.get('misectel','network_defaults','optional_wan_mode') == 'lan') return invalid('Change the Ethernet socket from LAN to WAN before using it as an uplink.');
             }
-            for (let key in ['enabled','mode','primary','backup','interval','fail_count','recover_count']) ctx.set('failover','main',key,a[key]);
+            for (let key in ['enabled','mode','primary','backup','tertiary','primary_weight','backup_weight','tertiary_weight','interval','fail_count','recover_count']) ctx.set('failover','main',key,a[key]);
             ctx.set('failover','main','timeout',probeTimeout);
             ctx.set('failover','main','target',targets);
             if (ctx.commit('failover') !== true) return invalid('Could not save Failover settings.');

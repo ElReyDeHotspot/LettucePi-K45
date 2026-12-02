@@ -18,6 +18,7 @@ mkdir -p "$WORK" "$REPO/firmware"
 for i in 0 1 2; do dumpimage -T flat_dt -p "$i" -o "$WORK/image$i" "$BASE" >/dev/null; done
 unsquashfs -d "$WORK/root" "$WORK/image2" >/dev/null
 R=$WORK/root
+python3 "$REPO/scripts/normalize-root-modes.py" snapshot "$R" "$WORK/vendor-modes.json"
 python3 "$REPO/scripts/check-wifi-calibration.py" snapshot "$R" "$WORK/vendor-wifi-calibration.json"
 grep -q "r37978-cd0a06bfd3fd" "$R/etc/openwrt_release"
 langs=$("$APK" --root "$R" info 2>/dev/null | grep -E '^luci-i18n-.*-zh-(cn|tw)$' || true)
@@ -39,6 +40,8 @@ sed -i -e '/\/misectel\//d' -e '/\/qmodem\//d' -e '/\/video\//d' "$R/etc/apk/rep
   "$REPO"/integrations/secure-web/packages/*.apk
 (cd "$REPO/integrations/cloudflare"; sha256sum -c SHA256SUMS)
 (cd "$REPO/payload/usr/lib/chester/wifi-check"; sha256sum -c SHA256SUMS)
+# Advanced monitoring/configuration tools are an optional distro-feed package.
+CHESTER_APK="$APK" python3 "$REPO/scripts/stage-wifiwan.py" "$R"
 python3 "$REPO/scripts/customize.py" "$R"
 node "$REPO/scripts/titlecase-ui.cjs" "$R/www/luci-static/resources/view" --write
 for scope in protocol tools misectel ui.js form.js; do
@@ -52,13 +55,15 @@ python3 "$REPO/scripts/check-wifi-calibration.py" verify "$R" "$WORK/vendor-wifi
 cp "$WORK/image0" "$WORK/kernel.bin"
 cp "$WORK/image1" "$WORK/k45p.dtb"
 cp "$REPO/scripts/k45p.its" "$WORK/k45p.its"
-mksquashfs "$R" "$WORK/rootfs.squashfs" -noappend -all-root -comp xz -b 262144 -no-xattrs -no-progress >/dev/null
+python3 "$REPO/scripts/normalize-root-modes.py" restore "$R" "$WORK/vendor-modes.json"
+mksquashfs "$R" "$WORK/rootfs.squashfs" -noappend -all-root -comp xz -b 1048576 -no-xattrs -no-progress >/dev/null
 (cd "$WORK"; mkimage -f k45p.its -E -B 0x1000 k45p-unmetadata.itb)
 dumpimage -T flat_dt -p 0 -o "$WORK/check-kernel" "$WORK/k45p-unmetadata.itb" >/dev/null
 dumpimage -T flat_dt -p 1 -o "$WORK/check-dtb" "$WORK/k45p-unmetadata.itb" >/dev/null
 cmp "$WORK/image0" "$WORK/check-kernel"
 cmp "$WORK/image1" "$WORK/check-dtb"
 IMAGE="$REPO/firmware/LettucePi-K45P-$VERSION-sysupgrade.itb"
+[ ! -e "$IMAGE" ] || { echo 'Refusing to overwrite an existing firmware image' >&2; exit 1; }
 cp "$WORK/k45p-unmetadata.itb" "$IMAGE"
 cat > "$REPO/firmware/image-metadata.json" <<'EOF'
 {"metadata_version":"1.1","compat_version":"1.0","supported_devices":["misectel,m02k45"],"version":{"dist":"ImmortalWrt","version":"25.12.1","revision":"r37978-cd0a06bfd3fd","target":"mediatek/filogic","board":"misectel_m02k45"}}

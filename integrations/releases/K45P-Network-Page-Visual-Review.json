@@ -1,0 +1,50 @@
+{
+  "router": "K45P Rev24 local test unit",
+  "desktop_css_width": 1440,
+  "mobile_css_width": 375,
+  "pages": [
+    "Network WiFi as WAN",
+    "Network Advanced"
+  ],
+  "sun_and_night_reviewed": true,
+  "horizontal_overflow": false,
+  "advanced_desktop_field_widths": [
+    511,
+    511
+  ],
+  "advanced_mobile_summary_card_sizes": [
+    {
+      "width": 109,
+      "height": 76
+    },
+    {
+      "width": 109,
+      "height": 76
+    },
+    {
+      "width": 109,
+      "height": 76
+    }
+  ],
+  "wifiwan_mobile_metric_sizes": [
+    {
+      "width": 307,
+      "height": 47
+    },
+    {
+      "width": 307,
+      "height": 47
+    },
+    {
+      "width": 307,
+      "height": 47
+    }
+  ],
+  "menu_entries_observed_in_live_browser": true,
+  "credential_fields_left_blank": true,
+  "settings_changed_by_visual_review": false,
+  "appearance_restored": "Sun",
+  "scope": "Sun/Night and desktop/mobile reviewed live; matching final shared CSS and WiFi WAN/menu verified in flashed ROM, final signed Advanced APK downloaded from public feed",
+  "final_rom_assets_verified": true,
+  "final_public_package_installer_verified": true
+}

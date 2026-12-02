@@ -119,3 +119,20 @@ stop on failed volume removal/write; verify image and flash readback hashes;
 and perform an actual retained-settings flash, NAND boot and subsequent reboot.
 Keep format validation, extracted-image tests and physical boot evidence separate.
 Preserve vendor kernel, DTB, matching modules, calibration and signing trust.
+
+## Rev24 follow-up verification — December 2, 2026
+
+Rev24 build `202612021309` is 41,931,006 bytes / 331 LEBs and fits without
+resizing the settings volume. SHA-256:
+`b65e7d5f2dda8a1725469f0ba871e5be7bef20bcf1fcd04790f3a77e11b97976`.
+The exact image was flashed with settings retained, read back, and booted from
+NAND. Calibration/password hashes match the backup. Config permissions are
+preserved except the optional package restricts its private management config
+from 0644 to 0600.
+Two subsequent controlled stock reboots each had one UART bootloader start,
+followed by 100 seconds of continued uptime. WiFi APs, A&N WiFi WAN HTTPS,
+LuCI and PCI/MHI detection passed. No new storage, memory or panic errors appeared.
+SNMP/NETCONF/iperf3 are downloadable and disabled by default; authenticated
+public-feed installation and protocol/configuration tests passed. Full physical
+three-WAN testing, cellular RF with antennas installed and a fresh USB-mode
+test on Rev24 remain separate outstanding checks.

@@ -10,8 +10,7 @@ apk update
 apk add chester-network-advanced
 ```
 
-K43P uses its existing `chesterAPK` feed. K45P Rev24 is being tested locally
-with this feed configured; older K45P images need the public feed key and
+K43P uses its existing `chesterAPK` feed. K45P Rev24 includes this feed configuration; older K45P images need the public feed key and
 repository configured first. Both feeds use the existing Chester signing key,
 not a replacement key. Its public-key DER SHA-256 is
 `de2d8441e32ed611641166c484e8681fbe4efca61d44be5042f79c4f18e8ad16`.

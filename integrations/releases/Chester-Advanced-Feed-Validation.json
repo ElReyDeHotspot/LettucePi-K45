@@ -1,0 +1,19 @@
+{
+  "K43P": {
+    "index_sha256": "6496637d73452a41cbdc8eeca5359b0f40b91c20a424a356fe642834f5777ae8",
+    "entries": 23,
+    "all_existing_packages_unchanged": true,
+    "signature_verified_with_existing_chester_key": true
+  },
+  "K45P": {
+    "index_sha256": "1c8020d8666f36af343e385f5b735c7660d9223bd757d6d4968bf258f75aad2e",
+    "entries": 1,
+    "all_existing_packages_unchanged": true,
+    "signature_verified_with_existing_chester_key": true
+  },
+  "public_hashes_verified": true,
+  "live_rev24_download_installer_passed": true,
+  "existing_packages_unchanged": true,
+  "world_preserved": true,
+  "default_listeners_off": true
+}

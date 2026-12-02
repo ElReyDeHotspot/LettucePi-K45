@@ -1,5 +1,48 @@
 # Changelog
 
+## Rev. 24 · v1.0.24 — December 2, 2026
+
+- Replaces withdrawn Rev23. The failed unit retained its U-Boot and settings
+  volume but had no FIT volume. The oversized Rev23 needed 353 LEBs while only
+  338 were available with settings retained. Original removal stderr was not
+  captured, so the precise reason settings space remained allocated is unproven.
+- Added read-only FIT capacity checks before erase and again in the RAM upgrade
+  path. Checked settings-volume removal happens before removal of working FIT;
+  removal errors abort instead of being ignored. The guard uses RAM-available
+  `wc`, not missing `stat`. No settings-volume resizing is required by Rev24.
+- Reduced base image to 41,931,006 bytes / 331 LEBs with ordinary XZ SquashFS;
+  retained vendor Linux 6.12.94, device tree, matching modules and calibration.
+  Network Advanced's heavy tools/libraries are an optional signed ~2.20 MiB APK.
+  Its installer preserves installed package versions and package selections;
+  install/remove/upgrade hooks update menus without enabling services.
+- Added Network → WiFi as WAN and Advanced to the actual menu ordering. WiFi
+  WAN integrates with failover and three-link weighted IPv4 load balancing;
+  default order remains Cellular, Ethernet, WiFi. WiFi WAN defaults off.
+- Matched both pages to Chester Sun/Night styling with symmetrical desktop
+  fields, stacked mobile layouts, blue controls and readable status cards.
+  Shared stylesheet URLs and cache invalidation are corrected. Pre-existing
+  uncommitted palette/header edits are excluded.
+- Exact image was flashed locally with retained settings, read back byte-for-
+  byte and booted, then passed two controlled stock reboots (one bootloader start each, plus
+  100 seconds of continued uptime after each). Calibration and
+  password hashes match. Immediately after flashing, forty config files match; the only addition
+  was the vendor `modem/boost` whitelist entry. A fan speed setting added later
+  during the test window and automatic AT-port discovery refreshes were
+  preserved. Config permissions remain unchanged except the optional package
+  restricts its private management config to 0600. A generic package conflict file
+  from testing was deliberately removed. Saved APs, A&N WiFi WAN HTTPS, LuCI
+  and PCI/MHI modem detection passed without a runtime overlay.
+- The actual downloadable package passed SNMPv3 monitoring/SET persistence,
+  NETCONF monitoring/configuration/authorization/candidate/rollback/persistence,
+  and iperf3 TCP upload, reverse and UDP. Test settings were restored. Signed
+  public-feed installation completed across RPC restart, preserving other
+  packages; management services/listeners remain off by default.
+- Recovery instructions and the Rev23 incident are documented in RECOVERY.md.
+  Full physical three-WAN testing remains pending because Ethernet upstream
+  was deferred. Cellular RF was not tested with antennas removed; K43P physical
+  package testing remains pending. No K43P firmware was built or published.
+
+
 ## December 2, 2026 — Optional Network Advanced package
 
 Added signed `chester-network-advanced` to the existing Chester APK feed:

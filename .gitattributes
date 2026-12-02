@@ -13,3 +13,7 @@ payload/usr/share/chester/traffic-licenses/* -whitespace
 chesterAPK/** -text
 chesterAPK/chester-network-advanced/native/netopeer2/** -whitespace
 chesterAPK/chester-network-advanced/upstream/*COPYING -whitespace
+
+integrations/management/netopeer2/** -text -whitespace
+integrations/management/licenses/* -whitespace
+payload/usr/share/chester-management/modules/* -whitespace

@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 import sys
 from wifi_log_messages import preservation_digest
+from upgrade_safety import unpatch_nand
 
 
 def inventory(root):
@@ -36,6 +37,26 @@ def inventory(root):
             result[relative] = {'symlink': str(path.readlink())}
         else:
             data = path.read_bytes()
+            if relative == 'lib/upgrade/nand.sh':
+                data=unpatch_nand(data)
+            # Rev24's reviewed read-only guard is the sole upgrade-path change.
+            # Normalize only its exact two hooks, preserving the vendor writer.
+            if relative == 'lib/upgrade/chester-fit-space.sh':
+                if hashlib.sha256(data).hexdigest() != '9e04c7d25c5dbbc03cb38bfbf2025930a6d7fa2791a98216d29dc08146f93d41':
+                    raise ValueError('Unreviewed firmware space helper change')
+                continue
+            if relative == 'lib/upgrade/platform.sh':
+                hook=b'''
+    if [ "$(board_name)" = "misectel,m02k45" ]; then
+        . /lib/upgrade/chester-fit-space.sh
+        chester_fit_space_check "$1" || return 1
+    fi
+'''
+                suffix=b'\nRAMFS_COPY_DATA="$RAMFS_COPY_DATA /lib/upgrade/chester-fit-space.sh"\n'
+                if hook in data or suffix in data:
+                    if data.count(hook)!=2 or not data.endswith(suffix):
+                        raise ValueError('Unreviewed platform upgrade hook change')
+                    data=data.replace(hook,b'')[:-len(suffix)]
             # Only the exact reviewed two-string change may differ in this driver.
             digest = preservation_digest(data) if path.name == 'mt7996e.ko' else hashlib.sha256(data).hexdigest()
             result[relative] = {'sha256': digest}

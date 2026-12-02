@@ -17,7 +17,32 @@ esac
 """
 pw.write_text(guard+pw.read_text())
 original_backend=(root/'usr/share/rpcd/ucode/misectel').read_text()
-shutil.copytree(repo/'payload',root,dirs_exist_ok=True)
+optional=json.loads((repo/'integrations/management/optional-paths.json').read_text())
+def skip_optional(directory,names):
+    prefix=Path(directory).relative_to(repo/'payload')
+    return [name for name in names if (prefix/name).as_posix() in optional]
+shutil.copytree(repo/'payload',root,dirs_exist_ok=True,ignore=skip_optional)
+loader=root/'www/luci-static/resources/view/lettucepi/advanced.js'
+shutil.copyfile(repo/'integrations/management/advanced-loader.js',loader)
+# Reject an oversized retained-settings upgrade before either validation or
+# the RAM flash stage can remove the working FIT volume.
+platform=root/'lib/upgrade/platform.sh'
+source=platform.read_text()
+for function in ('platform_check_image', 'platform_do_upgrade'):
+    marker=function+'() {'
+    assert source.count(marker)==1
+    hook='''
+    if [ "$(board_name)" = "misectel,m02k45" ]; then
+        . /lib/upgrade/chester-fit-space.sh
+        chester_fit_space_check "$1" || return 1
+    fi
+'''
+    source=source.replace(marker,marker+hook,1)
+source+='\nRAMFS_COPY_DATA="$RAMFS_COPY_DATA /lib/upgrade/chester-fit-space.sh"\n'
+platform.write_text(source)
+upgrade_safety=runpy.run_path(str(repo/'scripts/upgrade_safety.py'))
+nand=root/'lib/upgrade/nand.sh'
+nand.write_text(upgrade_safety['patch_nand'](nand.read_text()))
 # Resolve the physical modem transport before QModem's initial discovery.
 transport_init=root/'etc/init.d/chester_modem_transport'
 transport_init.chmod(0o755)
@@ -162,8 +187,17 @@ for p in root.rglob('*'):
     if p.is_file() and not p.is_symlink() and ('zh-cn' in p.name or 'zh-tw' in p.name or 'zh_cn' in p.name or 'zh_tw' in p.name):p.unlink()
 for folder in ['usr/bin','usr/sbin','usr/libexec','usr/share/rpcd/ucode','etc/init.d','etc/hotplug.d','etc/uci-defaults','etc/odhcp6c.user.d','lib/netifd','lib/preinit','www/cgi-bin']:
     for p in (repo/'payload'/folder).rglob('*') if (repo/'payload'/folder).exists() else []:
-        if p.is_file():(root/p.relative_to(repo/'payload')).chmod(0o755)
+        target=root/p.relative_to(repo/'payload')
+        if p.is_file() and target.exists():target.chmod(0o755)
 (root/'usr/share/rpcd/ucode/misectel').chmod(0o755)
+# rpcd also checks inherited vendor files, not just files in this payload.
+# Normalize every module/ACL after overlaying Windows-hosted source files.
+for folder in ['usr/share/rpcd/ucode','usr/share/rpcd/acl.d']:
+    for module in (root/folder).glob('*'):
+        if module.is_file() and not module.is_symlink():module.chmod(0o644)
+
+for module in (root/'usr/share/ucode/chester').glob('*.uc'):
+    module.chmod(0o644)
 
 # Preserve binary contents and architecture of the bundled tpws engine.
 assert (root/'usr/sbin/tpws').read_bytes()[:4]==b'\x7fELF'

@@ -1,12 +1,12 @@
 {
   "product": "K45P",
   "board": "misectel,m02k45",
-  "version": "1.0.22",
-  "built": "2026-11-29",
-  "build": "202611292100",
-  "bin": "22",
-  "sha256": "e24caa121bc70417be760825714872ef6ef68208324e83692251237e6ce4a2e5",
-  "size": 42901758,
-  "url": "https://raw.githubusercontent.com/ElReyDeHotspot/LettucePi-K45/main/firmware/LettucePi-K45P-1.0.22-sysupgrade.itb",
-  "notes": "Adds USB modem discovery, RM551E ECM IPv6 and Skip Setup. Checks signed full firmware alongside app updates with explicit install routing. Retains optional MLO and vendor hardware support."
+  "version": "1.0.24",
+  "built": "2026-12-02",
+  "build": "202612021309",
+  "bin": "24",
+  "sha256": "b65e7d5f2dda8a1725469f0ba871e5be7bef20bcf1fcd04790f3a77e11b97976",
+  "size": 41931006,
+  "url": "https://raw.githubusercontent.com/ElReyDeHotspot/LettucePi-K45/main/firmware/LettucePi-K45P-1.0.24-sysupgrade.itb",
+  "notes": "Boot-tested recovery release. Adds WiFi as WAN and three-link weighted IPv4 balancing with default failover Cellular, Ethernet, WiFi. Network Advanced downloads SNMPv3, NETCONF and iperf3 from the signed Chester distro feed; tools are not preinstalled. Adds NAND capacity checks and checked volume removal. Preserves vendor kernel/DTB/modules and calibration. Retained-settings flash, exact readback, normal reboot, WiFi WAN and PCI detection verified. Full physical three-link and cellular RF tests remain pending."
 }
