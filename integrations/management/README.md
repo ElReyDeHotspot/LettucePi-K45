@@ -228,4 +228,6 @@ New Advanced entry points passed live K45P tests for SNMP SET persistence,
 credential-preserving role changes, NETCONF reads/configuration/candidate
 validation/discard and iperf upload/reverse/UDP/client results. Test credentials
 and settings were removed/restored; installed tools remain as a development
-overlay. See `wifiwan-advanced-live-validation.json`. No new firmware built.
+overlay during that earlier test. Rev. 26 includes the optional Advanced tools
+in the full firmware, with services disabled until explicitly enabled.
+See `../releases/rev26-validation.json` for the current release validation.

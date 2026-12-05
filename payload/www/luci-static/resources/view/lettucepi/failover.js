@@ -74,8 +74,8 @@ return view.extend({
             self.portBox.appendChild(node); return {device:p.device,isWan:isWan,label:label,speed:speed,node:node,name:labels[p.device]||p.device.toUpperCase()};
         });
         this.wanNotice = E('div', {'class':'fo-help'}, ['The WAN socket is in LAN mode. Tap its icon above to use it for internet.']);
-        this.enable = E('input', {type:'checkbox',role:'switch','aria-label':'Enable Failover'}); this.enable.checked = !!c.enabled;
-        this.enableNote = E('div', {'class':'fo-muted'});
+        this.enable = E('input', {type:'checkbox','class':'st-switch fo-master-switch',role:'switch','aria-label':'Enable Failover'}); this.enable.checked = !!c.enabled;
+        this.enableNote = E('small', {'class':'fo-muted'});
         this.mode = select(c.mode || 'auto', [['auto','Automatic'],['balance','Load Balance'],['wan','Primary Only'],['cell','Secondary Only'],['third','Tertiary Only']]);
         this.disabledLinks = (c.disabled_links || []).slice();
         var opts = names.map(function(n) { return [n,self.connectionName(n)+' ('+n+')']; });
@@ -101,7 +101,7 @@ return view.extend({
             return E('button', {type:'button','class':'fo-mode','aria-pressed':String(self.mode.value===m[0]),click:function() { self.mode.value=m[0]; self.refreshMode(); self.markDirty(); }}, [m[1]]);
         });
         this.modeNote = E('div', {'class':'fo-muted fo-mode-note'});
-        this.saveButton = E('button', {'class':'fo-save',type:'button',click:ui.createHandlerFn(this,this.saveSettings)}, ['Save Changes']);
+        this.saveButton = E('button', {'class':'fo-save st-button',type:'button',click:ui.createHandlerFn(this,this.saveSettings)}, ['Save Changes']);
         [this.primary,this.backup,this.tertiary].forEach(function(input,index) {
             input.addEventListener('change',function() {
                 var previous=self.draftOrder.slice(), inputs=[self.primary,self.backup,self.tertiary];
@@ -111,30 +111,32 @@ return view.extend({
                 self.drawOrder(); self.markDirty();
             });
         });
-        var root = E('div', {'class':'fo-page chester-ios'}, [
+        var root = E('div', {'class':'fo-page chester-ios chester-settings st-failover'}, [
             E('link',{rel:'stylesheet',href:L.resource('chester-ui/ios.css')+'?v=20261124-4'}),
-            E('div', {'class':'fo-heading'}, [E('div', {}, [E('div',{'class':'ios-title',role:'heading','aria-level':'2'},['Failover']),E('div', {'class':'fo-muted'}, ['Choose your Primary, Secondary and Tertiary internet connections.'])]),this.badge]),
+            E('link',{rel:'stylesheet',href:L.resource('chester-ui/settings.css')+'?v=20261124-9'}),
+            E('link',{rel:'stylesheet',href:L.resource('chester-ui/failover.css')+'?v=20261205-symmetry-2'}),
+            E('div', {'class':'fo-heading'}, [E('div', {}, [E('div',{'class':'st-title',role:'heading','aria-level':'2'},['Failover']),E('div', {'class':'fo-muted'}, ['Choose your Primary, Secondary and Tertiary internet connections.'])]),this.badge]),
             E('div', {'class':'fo-card'}, [this.portBox,E('div', {'class':'fo-muted',style:'margin-top:14px'}, ['Tap WAN to switch this socket between internet and LAN.'])]),
             this.wanNotice,
+            E('section', {'class':'fo-card fo-control-card'}, [
+                E('label', {'class':'fo-enable st-toggle'}, [E('span', {}, [E('strong', {}, ['Failover']),this.enableNote]),this.enable]),
+                E('div', {'class':'fo-state-panel'}, [this.headline,this.description])
+            ]),
             E('section', {'class':'fo-card fo-order-card','aria-label':'Set Connection Priority'}, [
                 E('div', {'class':'fo-order-heading'}, [E('h3', {}, ['Your Connection Order']),E('p', {'class':'fo-muted'}, ['Drag a handle to reorder all three WANs, or use the move buttons.'])]),
                 E('p',{'class':'fo-muted fo-link-note'},['Disabled links are skipped by failover and load balancing. Their network settings stay configured. Save changes to apply.']),
                 E('div',{'class':'fo-muted fo-test-notice'},['Test each link with M-Lab NDT. Tests use data and may slow other traffic. M-Lab publishes results and your public IP address. ',E('a',{href:'https://www.measurementlab.net/privacy/',target:'_blank',rel:'noopener noreferrer'},['Privacy policy'])]),this.orderBox,this.orderNote
             ]),
-            E('div', {'class':'fo-card'}, [
-                E('label', {'class':'fo-enable misectel-inline-check'}, [this.enable,E('div', {}, [E('strong', {}, ['Failover']),this.enableNote])]),
-                E('div', {style:'border-top:1px solid #e8edf3;margin-top:16px;padding-top:18px'}, [this.headline,this.description])
-            ]),
             E('section', {'class':'fo-card'}, [E('h3', {}, ['How Should It Connect?']),E('div', {'class':'fo-modes','aria-label':'Operating Mode'}, this.modeButtons),this.modeNote,this.weightBox]),
             E('details', {'class':'fo-card fo-details'}, [E('summary', {}, ['Advanced Settings']),E('div', {'class':'fo-details-body'}, [
-                E('div', {'class':'fo-grid'}, [field('Primary Interface',this.primary),field('Secondary Interface',this.backup),field('Tertiary Interface',this.tertiary)]),
+                E('div', {'class':'fo-grid fo-interface-grid'}, [field('Primary Interface',this.primary),field('Secondary Interface',this.backup),field('Tertiary Interface',this.tertiary)]),
                 field('Ping Targets',this.targets),
-                E('div', {'class':'fo-grid'}, [field('Seconds Between Checks',this.interval),field('Probe Timeout (Seconds)',this.probeTimeout),field('Failed Checks Before Switching',this.fail),field('Healthy Checks Before Returning to Primary',this.recover)]),
+                E('div', {'class':'fo-grid fo-timing-grid'}, [field('Seconds Between Checks',this.interval),field('Probe Timeout (Seconds)',this.probeTimeout),field('Failed Checks Before Switching',this.fail),field('Healthy Checks Before Returning to Primary',this.recover)]),
                 E('div', {'class':'fo-muted'}, ['Use one to six IPv4 addresses, separated by commas. Load Balance applies to devices on this LAN and shares connections, not individual packets or one download. Existing sessions may reconnect if their uplink fails. These modes manage IPv4; IPv6 keeps its existing settings.'])
             ])]),
-            E('details', {'class':'fo-card fo-details'}, [E('summary', {}, ['Connection Details']),E('div', {'class':'fo-details-body fo-grid'}, [this.wanCard,this.cellCard,this.thirdCard])]),
+            E('details', {'class':'fo-card fo-details'}, [E('summary', {}, ['Connection Details']),E('div', {'class':'fo-details-body fo-grid fo-connection-grid'}, [this.wanCard,this.cellCard,this.thirdCard])]),
             E('details', {'class':'fo-card fo-details'}, [E('summary', {}, ['Recent Events']),E('div', {'class':'fo-details-body'}, [this.events])]),
-            E('div', {'class':'fo-actions'}, [this.message,this.saveButton])
+            E('div', {'class':'fo-actions'}, [E('div',{'class':'fo-footer-copy'},[E('span',{'class':'fo-muted'},['Changes apply when you save.']),this.message]),this.saveButton])
         ]);
         root.addEventListener('input',function() { self.refreshMode(); self.markDirty(); });
         root.addEventListener('change',function() { self.refreshMode(); self.markDirty(); });
@@ -161,7 +163,7 @@ return view.extend({
             var grip=E('button',{type:'button','class':'fo-grip','aria-label':'Drag '+title+' to Change Priority'},['⠿']);
             var health=E('span',{'class':'fo-pill fo-uplink-status'}),detail=E('div',{'class':'fo-uplink-detail'}),active=E('div',{'class':'fo-in-use'},['Currently in use']);
             var testResult=E('div',{'class':'fo-test-result','aria-live':'polite'});
-            var switchLabel=E('span'),linkSwitch=E('input',{type:'checkbox',role:'switch','class':'fo-link-switch','aria-label':'Enable '+title+' for Failover'});
+            var switchLabel=E('span'),linkSwitch=E('input',{type:'checkbox',role:'switch','class':'fo-link-switch st-switch','aria-label':'Enable '+title+' for Failover'});
             linkSwitch.checked=self.disabledLinks.indexOf(name)<0;
             linkSwitch.addEventListener('change',function(){
                 self.disabledLinks=self.disabledLinks.filter(function(n){return n!==name;});
@@ -176,8 +178,8 @@ return view.extend({
                 E('button',{type:'button',disabled:index===0,click:function(){self.moveOrder(index,index-1);}},['Move Earlier']),
                 E('button',{type:'button',disabled:index===2,click:function(){self.moveOrder(index,index+1);}},['Move Later'])
             ]);
-            card.append(E('div',{'class':'fo-uplink-top'},[icon(self.connectionKind(name)),grip]),E('h4',{},[title]),E('label',{'class':'fo-link-enable'},[switchLabel,linkSwitch]),health,lanAction,active,detail,testButton,testResult);
-            if(self.connectionKind(name)==='wifi')card.append(E('a',{'class':'fo-wifi-settings',href:L.url('admin','network','wifiwan')},['WiFi as WAN Settings ↗']));
+            card.append(E('div',{'class':'fo-uplink-top'},[icon(self.connectionKind(name)),grip]),E('h4',{},[title]),E('label',{'class':'fo-link-enable'},[switchLabel,linkSwitch]),E('div',{'class':'fo-link-state'},[health,lanAction,active]),detail,testButton,testResult);
+            card.append(E('div',{'class':'fo-settings-slot'},self.connectionKind(name)==='wifi'?[E('a',{'class':'fo-wifi-settings',href:L.url('admin','network','wifiwan')},['WiFi as WAN Settings ↗'])]:[]));
             card.append(moves);
             slot.append(E('div',{'class':'fo-role'},[E('span',{'class':'fo-role-number'},[String(index+1)]),E('span',{},[labels[index]+' · WAN'+(index+1)])]),card);
             self.priorityRefs.push({name:name,card:card,health:health,lanAction:lanAction,detail:detail,active:active,slot:slot,testButton:testButton,testResult:testResult,index:index,linkSwitch:linkSwitch,switchLabel:switchLabel});

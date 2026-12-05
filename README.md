@@ -33,9 +33,9 @@ Custom firmware and OTA updates for the Chester K45P.
 
 ## Firmware
 
-Latest published: **Rev. 25 · v1.0.25** — symmetrical failover controls and independent per-link enable/disable switches.
+Latest published: **Rev. 26 · v1.0.26** — Live Traffic service recognition, matching Failover controls and Scheduled Reboot.
 
-[Download firmware](firmware/LettucePi-K45P-1.0.25-sysupgrade.itb) ·
+[Download firmware](firmware/LettucePi-K45P-1.0.26-sysupgrade.itb) ·
 [Release manifest](firmware/latest.json)
 
 Use **Overview → Update** to install updates. Rev. 20 enables small signed app updates.

@@ -22,5 +22,4 @@ runs before network startup. Rollback preserves unrelated WAN-zone additions.
 hashes, pins every installed package during staging, and leaves new services
 off by default. No vendor kernel, module, device tree or calibration changes.
 
-See `wifiwan-advanced-live-validation.json` for actual Rev.22 overlay evidence
-and unverified items. K43P is source/offline-tested only. No BIN/REV built.
+Included in Rev. 26 · v1.0.26. See `../releases/rev26-validation.json` for the current release validation.

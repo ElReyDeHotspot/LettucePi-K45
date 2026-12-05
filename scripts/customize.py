@@ -203,7 +203,8 @@ for module in (root/'usr/share/ucode/chester').glob('*.uc'):
 assert (root/'usr/sbin/tpws').read_bytes()[:4]==b'\x7fELF'
 tc=root/'sbin/tc'
 if not tc.exists() and not tc.is_symlink():tc.symlink_to('/usr/libexec/tc-full')
-for name,start in [('chester-sqm',96),('ttyd',99),('failover',99),('chester_scan_recovery',99)]:
+(root/'etc/config/chester_reboot').chmod(0o600)
+for name,start in [('chester-sqm',96),('ttyd',99),('failover',99),('chester_scan_recovery',99),('chester_reboot',95)]:
     init=(root/('etc/init.d/'+name)).read_text()
     stop=re.search(r'^STOP=(\d+)',init,re.M)
     timings=[('S',start)]+([('K',int(stop[1]))] if stop else [])
