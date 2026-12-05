@@ -4,7 +4,7 @@
   "build": "202612050418",
   "bin": "26",
   "sha256": "d0d9d53bd7a8fa95888acece259abcb729f09abe4a509387bc7030b37e62ab02",
-  "size": "41943294",
+  "size": 41943294,
   "notes": "Live Traffic dashboard with domain-based streaming, social, Apple, Google Play and gaming recognition; shared infrastructure labels; Cellular-first defaults for new failover configurations; WiFi WAN; Scheduled Reboot; matching Failover controls. Final image passed packaged tests and local retained-settings flash, exact readback and controlled reboot checks. Preserves the vendor kernel, device tree, modules and calibration.",
   "product": "K45P",
   "board": "misectel,m02k45",
