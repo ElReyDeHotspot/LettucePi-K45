@@ -108,7 +108,7 @@ return view.extend({
       E('a', { class: 'ww-failover', href: L.url('admin', 'network', 'failover') }, ['Manage Failover']),
     ]);
     const page = kit.sheet([
-      E('link', { rel: 'stylesheet', href: L.resource('chester-ui/wifiwan-theme.css') + '?v=2' }),
+      E('link', { rel: 'stylesheet', href: L.resource('chester-ui/wifiwan-theme.css') + '?v=3' }),
       kit.head('WiFi as WAN', 'Use another Wi-Fi network as an internet connection.', 'wifi'),
       E('div', { class: 'st-summary' }, [this.upstream.card, this.signal.card, this.address.card]),
       E('div', { class: 'st-columns ww-columns' }, [discovery, settings]),

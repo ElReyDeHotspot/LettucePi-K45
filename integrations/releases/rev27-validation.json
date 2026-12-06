@@ -1,0 +1,23 @@
+{
+  "version": "1.0.27",
+  "revision": 27,
+  "build": "202612060613",
+  "built": "2026-12-06",
+  "kernel": "6.12.94",
+  "board": "misectel,m02k45",
+  "source_revision": 26,
+  "image": "LettucePi-K45P-1.0.27-sysupgrade.itb",
+  "image_bytes": 41943294,
+  "image_sha256": "2c7e52b112a9492dc1d9c8158eadb0263ac6e03f379f6ac95a36d4daae5b907f",
+  "kernel_sha256": "65c45d06e036b9ff94cffd4f70f1d003bffa4dec535602394dd15c29d536ed43",
+  "dtb_sha256": "da93b09fac85cd0adc98f83c8b1ef27c8a2ea04b2a9bb34703db7bc02669db6b",
+  "rootfs_changed_paths": [
+    "etc/chester-version",
+    "www/luci-static/resources/chester-ui/wifiwan-theme.css",
+    "www/luci-static/resources/view/lettucepi/wifiwan.js"
+  ],
+  "fit_upgrade_metadata_matches_rev26": true,
+  "legacy_volume_bytes": 42029056,
+  "hardware_validated": false,
+  "stock_rev26_sysupgrade_dry_run_passed": true
+}

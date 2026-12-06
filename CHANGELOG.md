@@ -1,5 +1,11 @@
 # Changelog
 
+## Rev. 27 · v1.0.27 — December 6, 2026
+
+- Fix selection of scanned networks in Wireless as WAN. Selecting an access point fills in the connection settings and waits for Save & Connect.
+- Match the LettucePi Sun and Night themes with a network list and connection form.
+- Retain the Rev. 26 Linux 6.12.94 kernel, device tree, modules and board compatibility.
+
 ## Rev. 26 · v1.0.26 — December 4, 2026
 
 - Add a Live Traffic dashboard with measured rates, grouped application/website

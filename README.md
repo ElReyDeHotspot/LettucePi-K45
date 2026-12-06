@@ -33,9 +33,9 @@ Custom firmware and OTA updates for the Chester K45P.
 
 ## Firmware
 
-Latest published: **Rev. 26 · v1.0.26** — Live Traffic service recognition, matching Failover controls and Scheduled Reboot.
+Latest full firmware is **Rev. 27 · v1.0.27 · Linux 6.12.94**. It fixes selecting a scanned network in Wireless as WAN and updates the page to match the LettucePi theme.
 
-[Download firmware](firmware/LettucePi-K45P-1.0.26-sysupgrade.itb) ·
+[Download firmware](firmware/LettucePi-K45P-1.0.27-sysupgrade.itb) ·
 [Release manifest](firmware/latest.json)
 
 Use **Overview → Update** to install updates. Rev. 20 enables small signed app updates.

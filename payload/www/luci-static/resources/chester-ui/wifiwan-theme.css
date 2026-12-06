@@ -67,7 +67,7 @@
 }
 
 #maincontent .chester-settings.st-wifiwan label.ww-network {
-  display: grid;
+  display: grid !important;
   grid-template-columns: 26px minmax(0, 1fr) 20px;
   align-items: center;
   gap: 12px;
