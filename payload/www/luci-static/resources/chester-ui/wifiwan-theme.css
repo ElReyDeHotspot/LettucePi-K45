@@ -1,0 +1,306 @@
+/* WiFi as WAN additions to the shared LettucePi settings layout. */
+.chester-settings.st-wifiwan {
+  --ww-inset: var(--ap-inset, #f5f7fc);
+  --ww-selected: #edf5ff;
+  --ww-focus: var(--ap-focus, #78baff);
+}
+
+.chester-settings.st-wifiwan [hidden] { display: none !important; }
+
+.chester-settings.st-wifiwan .st-summary {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.chester-settings.st-wifiwan .ww-stat > .st-icon {
+  flex: 0 0 46px;
+  width: 46px;
+  height: 42px;
+  padding-right: 16px;
+  border-right: 1px solid var(--st-line);
+  align-items: center;
+}
+.chester-settings.st-wifiwan .ww-stat > .st-icon svg { width: 28px; height: 28px; }
+.chester-settings.st-wifiwan .ww-stat > div > span {
+  color: var(--ct-text, #172033) !important;
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+.chester-settings.st-wifiwan .ww-stat > div > strong {
+  color: var(--st-muted);
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.chester-settings.st-wifiwan .st-columns.ww-columns {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+
+.chester-settings.st-wifiwan .ww-columns > .st-card {
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.chester-settings.st-wifiwan .ww-discovery > .st-card-head {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.chester-settings.st-wifiwan .ww-discovery > .st-card-head > div {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+
+.chester-settings.st-wifiwan .ww-discovery > .st-card-head > .st-button.ww-scan {
+  flex: 0 0 auto;
+  align-self: center;
+  margin: 0 0 0 auto;
+  white-space: nowrap;
+}
+
+.chester-settings.st-wifiwan .ww-list {
+  max-height: 236px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  padding: 2px;
+}
+
+#maincontent .chester-settings.st-wifiwan label.ww-network {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 72px;
+  margin: 0 0 8px;
+  padding: 13px 12px;
+  border: 1px solid var(--st-line);
+  border-radius: 13px;
+  background: var(--ww-inset);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .15s, background-color .15s;
+}
+
+.chester-settings.st-wifiwan .ww-network:last-child { margin-bottom: 0; }
+.chester-settings.st-wifiwan .ww-network > .st-icon { grid-column: 1; width: 24px; height: 24px; }
+body.theme-misectel #maincontent#maincontent .chester-settings.st-wifiwan .ww-network > .st-icon {
+  color: var(--ct-text, #172033) !important;
+}
+.chester-settings.st-wifiwan .ww-network-info { display: block; min-width: 0; }
+.chester-settings.st-wifiwan .ww-network-info > strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.chester-settings.st-wifiwan .ww-network-info > span {
+  display: block;
+  margin-top: 4px;
+  color: var(--st-muted);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* Native radios must not inherit the legacy 100%-wide text-input styling. */
+.chester-settings.st-wifiwan .ww-network > input[type=radio] {
+  grid-column: 3;
+  justify-self: end;
+  appearance: auto !important;
+  display: block !important;
+  position: static !important;
+  float: none !important;
+  flex: 0 0 20px !important;
+  width: 20px !important;
+  min-width: 20px !important;
+  max-width: 20px !important;
+  height: 20px !important;
+  min-height: 20px !important;
+  max-height: 20px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  transform: none !important;
+  accent-color: var(--st-blue);
+  cursor: inherit;
+}
+
+.chester-settings.st-wifiwan .ww-network > input[type=radio]::before,
+.chester-settings.st-wifiwan .ww-network > input[type=radio]::after { content: none !important; }
+
+.chester-settings.st-wifiwan .ww-network:hover { border-color: var(--st-blue); }
+.chester-settings.st-wifiwan .ww-network:has(input:focus-visible) {
+  outline: 2px solid var(--ww-focus);
+  outline-offset: 0;
+}
+.chester-settings.st-wifiwan .ww-network > input[type=radio]:focus-visible {
+  outline: 2px solid var(--ww-focus) !important;
+  outline-offset: 3px !important;
+}
+@supports selector(:has(input:checked)) {
+  .chester-settings.st-wifiwan .ww-network:has(input:checked) {
+    border-color: var(--st-blue);
+    background: var(--ww-selected);
+    box-shadow: inset 0 0 0 1px var(--st-blue);
+  }
+  .chester-settings.st-wifiwan .ww-network:has(input:disabled) {
+    opacity: .6;
+    cursor: not-allowed;
+    border-color: var(--st-line);
+  }
+}
+
+.chester-settings.st-wifiwan .ww-key {
+  display: block;
+  position: relative;
+  width: 100%;
+}
+.chester-settings.st-wifiwan .ww-key > input { min-width: 0; width: 100%; padding-right: 66px !important; }
+.chester-settings.st-wifiwan .ww-key > .st-button.ww-show,
+body.theme-misectel #maincontent#maincontent .chester-settings.st-wifiwan .ww-key > .st-button.ww-show {
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  transform: translateY(-50%);
+  min-width: 48px;
+  min-height: 32px !important;
+  margin: 0 !important;
+  padding: 4px 6px !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--st-blue) !important;
+  font-size: 13px !important;
+  white-space: nowrap;
+}
+.chester-settings.st-wifiwan .ww-form .st-field {
+  display: grid;
+  grid-template-columns: minmax(100px, .65fr) minmax(0, 1.35fr);
+  align-items: center;
+  gap: 10px 16px;
+}
+.chester-settings.st-wifiwan .ww-form .st-field > label { margin: 0; font-size: 14px; font-weight: 550; }
+.chester-settings.st-wifiwan .ww-form .st-field > small { grid-column: 2; }
+.chester-settings.st-wifiwan .ww-form .st-toggle {
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  gap: 12px;
+  border: 0;
+  padding: 0 0 18px;
+}
+.chester-settings.st-wifiwan .ww-form .st-toggle > span { flex: 1; }
+
+.chester-settings.st-wifiwan .ww-feedback {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--st-line);
+  border-radius: 11px;
+  background: var(--ww-inset);
+  color: var(--st-muted);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.chester-settings.st-wifiwan .ww-feedback:empty { display: none; }
+.chester-settings.st-wifiwan .ww-discovery .ww-feedback:not(.is-error) {
+  margin: 18px 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.chester-settings.st-wifiwan .ww-feedback.is-error {
+  color: var(--ap-red, #b53643);
+  border-color: currentColor;
+}
+.chester-settings.st-wifiwan .ww-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px;
+  color: var(--st-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.chester-settings.st-wifiwan .ww-status.is-online {
+  color: var(--ap-green, #247645);
+}
+.chester-settings.st-wifiwan .st-footer.ww-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  margin-top: 20px;
+  padding: 20px 22px;
+  border: 1px solid var(--st-line);
+  border-radius: 20px;
+  background: var(--ap-card, #fff);
+}
+.chester-settings.st-wifiwan .ww-footer .st-button:not(.ww-disconnect) {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  min-width: 210px;
+  margin: 0;
+}
+.chester-settings.st-wifiwan .ww-footer .ww-disconnect {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+  margin: 0;
+}
+.chester-settings.st-wifiwan .ww-footer .ww-failover {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  color: var(--st-blue);
+  font-size: 14px;
+  text-align: right;
+  text-underline-offset: 3px;
+}
+.chester-settings.st-wifiwan .ww-footer .ww-failover:focus-visible {
+  outline: 2px solid var(--ww-focus);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+body.theme-misectel.logged-in[data-page="admin-network-wifiwan"] #mainmenu#mainmenu .menu-link-sub.active[href$="/admin/network/wifiwan"] {
+  border-radius: 10px;
+  background: rgba(0, 122, 255, .23) !important;
+}
+
+html[data-chester-appearance=night] .chester-settings.st-wifiwan,
+body.dark .chester-settings.st-wifiwan {
+  --ww-inset: var(--ap-inset, #263747);
+  --ww-selected: #1d3b55;
+}
+@supports (background: color-mix(in srgb, blue 10%, transparent)) {
+  .chester-settings.st-wifiwan { --ww-selected: color-mix(in srgb, var(--st-blue) 10%, var(--ap-card, #fff)); }
+  html[data-chester-appearance=night] .chester-settings.st-wifiwan,
+  body.dark .chester-settings.st-wifiwan { --ww-selected: color-mix(in srgb, var(--st-blue) 18%, var(--ap-card, #192938)); }
+}
+
+/* Match the shared settings breakpoints rather than adding a second layout. */
+@media (max-width: 800px) {
+  .chester-settings.st-wifiwan .st-columns.ww-columns { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .chester-settings.st-wifiwan .st-summary { grid-template-columns: 1fr; }
+  .chester-settings.st-wifiwan .ww-list { max-height: 300px; }
+  #maincontent .chester-settings.st-wifiwan label.ww-network { gap: 9px; padding: 12px 10px; }
+  .chester-settings.st-wifiwan .ww-discovery > .st-card-head > .st-button.ww-scan { min-width: 76px; }
+  .chester-settings.st-wifiwan .ww-form .st-field { grid-template-columns: 1fr; gap: 7px; }
+  .chester-settings.st-wifiwan .ww-form .st-field > small { grid-column: 1; }
+  .chester-settings.st-wifiwan .st-footer.ww-footer { grid-template-columns: 1fr; padding: 17px 15px; gap: 13px; }
+  .chester-settings.st-wifiwan .ww-footer .st-button:not(.ww-disconnect) { grid-column: 1; grid-row: 1; min-width: 0; width: 100%; }
+  .chester-settings.st-wifiwan .ww-footer .ww-disconnect { grid-column: 1; grid-row: 2; justify-self: center; width: 100%; }
+  .chester-settings.st-wifiwan .ww-footer .ww-failover { grid-column: 1; grid-row: 3; justify-self: center; text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chester-settings.st-wifiwan .ww-network { transition: none; }
+}
