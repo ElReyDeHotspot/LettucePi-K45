@@ -18,6 +18,18 @@
   ],
   "fit_upgrade_metadata_matches_rev26": true,
   "legacy_volume_bytes": 42029056,
-  "hardware_validated": false,
-  "stock_rev26_sysupgrade_dry_run_passed": true
+  "hardware_validated": true,
+  "stock_rev26_sysupgrade_dry_run_passed": true,
+  "bench_public_ota": {
+    "from_version": "1.0.26",
+    "to_version": "1.0.27",
+    "source": "stock firmware updater over public GitHub",
+    "base_fit_nand_readback_verified": true,
+    "public_signature_verified_by_rev26": true,
+    "rev27_fit_nand_readback_verified": true,
+    "rev27_boot_verified": true,
+    "wireless_as_wan_assets_verified": true,
+    "wireless_as_wan_5ghz_scan_passed": true,
+    "post_upgrade_cellular_https_passed": true
+  }
 }
