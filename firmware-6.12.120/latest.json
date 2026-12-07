@@ -5,8 +5,8 @@
   "board": "chester,k45p",
   "kernel": "6.12.120",
   "version": "1.0.27-k612",
-  "build": "202612061803",
+  "build": "202612072205",
   "file": "chester-k45p-rev27-firstboot-6.12.120-sysupgrade.itb",
   "size": 41943336,
-  "sha256": "1a18c19b6b2022dd2b28da62a1702925d0aa4fa64bc72a66ae1780852b80dbcd"
+  "sha256": "91aa3aa02353baacb765bec0c3b9862d4b86a4b4f4b16b87eb35619a0ad4e686"
 }
