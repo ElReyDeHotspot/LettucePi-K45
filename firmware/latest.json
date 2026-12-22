@@ -1,13 +1,13 @@
 {
-  "version": "1.0.27",
-  "built": "2026-12-06",
-  "build": "202612060613",
-  "bin": "27",
-  "sha256": "2c7e52b112a9492dc1d9c8158eadb0263ac6e03f379f6ac95a36d4daae5b907f",
-  "size": 41943294,
-  "notes": "Fixes scanned Wi-Fi network selection and updates the Wireless as WAN layout. Preserves the Rev. 26 kernel and device tree.",
+  "version": "1.0.28",
+  "built": "2026-12-22",
+  "build": "202612221620",
+  "bin": "28",
   "product": "K45P",
+  "sha256": "004bd5adb0be9e73d25c8658f9d25646296d83b8f2fb7b30953070dc490f35e8",
+  "size": 40911102,
+  "notes": "QModem now handles SIM selection and failover. Each slot uses its saved APN. Editing an independent standby profile leaves active data connected. Review both APNs after upgrading.",
   "board": "misectel,m02k45",
   "kernel": "6.12.94",
-  "url": "https://raw.githubusercontent.com/ElReyDeHotspot/LettucePi-K45/main/firmware/LettucePi-K45P-1.0.27-sysupgrade.itb"
+  "url": "https://raw.githubusercontent.com/ElReyDeHotspot/LettucePi-K45/main/firmware/LettucePi-K45P-1.0.28-sysupgrade.itb"
 }

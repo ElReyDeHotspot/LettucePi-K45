@@ -24,7 +24,7 @@ Custom firmware and OTA updates for the Chester K45P.
 
 ## Features
 
-- Live cellular overview, dual SIM with hot-plug, and provider-aware band/tower scans.
+- Live cellular overview, native QModem SIM selection and failover, and provider-aware band/tower scans.
 - Failover, load balancing and isolated Guest Wi-Fi.
 - Live Traffic, Block Lists, Cloudflare and DMZ.
 - Built-in Ookla and M-Lab speed tests.
@@ -33,10 +33,14 @@ Custom firmware and OTA updates for the Chester K45P.
 
 ## Firmware
 
-Latest full firmware is **Rev. 27 · v1.0.27 · Linux 6.12.94**. It fixes selecting a scanned network in Wireless as WAN and updates the page to match the LettucePi theme.
+**Rev. 28 · v1.0.28 · Linux 6.12.94** is for K45P routers reporting `misectel,m02k45`. Routers running Linux 6.12.120 use a separate update channel.
 
-[Download firmware](firmware/LettucePi-K45P-1.0.27-sysupgrade.itb) ·
-[Release manifest](firmware/latest.json)
+[Download Rev. 28](https://raw.githubusercontent.com/ElReyDeHotspot/LettucePi-K45/main/firmware/LettucePi-K45P-1.0.28-sysupgrade.itb) ·
+[Image signature](firmware/LettucePi-K45P-1.0.28-sysupgrade.itb.sig) ·
+[Release manifest](firmware/latest.json) ·
+[Verification record](integrations/releases/rev28-validation.json)
+
+After upgrading, check both profiles under **Cellular → APN**. Correct any APN saved to the wrong slot by older firmware. A blank SIM 2 APN uses SIM 1’s profile. Review automatic switching under **SIM Selection → SIM Failover**.
 
 Use **Overview → Update** to install updates. Rev. 20 enables small signed app updates.
 Earlier releases receive the latest full revision through their existing OTA path; keep settings enabled.

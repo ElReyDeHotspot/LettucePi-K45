@@ -1,5 +1,13 @@
 # Changelog
 
+## Rev. 28 · v1.0.28 — December 22, 2026
+
+- QModem handles SIM selection and automatic failover. The active SIM has a Test SIM button.
+- The dialer reads the physical slot before choosing the saved APN. SIM 2 inherits the first profile only when its APN is blank.
+- Changing a separate standby profile leaves the active connection up. Switching SIMs avoids a second redial and checks readiness immediately.
+- Quick Start applies the selected slot’s APN. Check both APNs after upgrading if an older release saved a profile to the wrong slot.
+- Retains the Rev. 27 Linux 6.12.94 kernel, device tree and firmware signing key for `misectel,m02k45`.
+
 ## Rev. 27 · v1.0.27 — December 6, 2026
 
 - Fix selection of scanned networks in Wireless as WAN. Selecting an access point fills in the connection settings and waits for Save & Connect.
